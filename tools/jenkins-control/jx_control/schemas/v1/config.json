@@ -1,0 +1,677 @@
+{
+  "$id": "jx://schemas/v1/config-result",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": [
+    "state",
+    "requestHash",
+    "planId",
+    "intent",
+    "changes",
+    "provenance",
+    "beforeSha256",
+    "candidateSha256",
+    "direction",
+    "applyClaim",
+    "rollbackClaim",
+    "applyResult",
+    "rollbackBaseline",
+    "rollbackHash",
+    "checks",
+    "revision",
+    "inspection",
+    "export",
+    "execution"
+  ],
+  "properties": {
+    "state": {
+      "enum": [
+        "planned",
+        "applying",
+        "applied",
+        "rollback_planned",
+        "rolling_back",
+        "rolled_back",
+        "needs_reconciliation"
+      ]
+    },
+    "requestHash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "planId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "intent": {
+      "type": "object",
+      "required": [
+        "type",
+        "job",
+        "parameter",
+        "sourceSha",
+        "expectedTimer"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "parameter-default",
+            "bootstrap-sha-parameter",
+            "pipeline-scm-adoption",
+            "timer-trigger-removal"
+          ]
+        },
+        "job": {
+          "type": "string",
+          "pattern": "^(ALPHA|BETA)/[^\\x00-\\x1f\\x7f<>]+$",
+          "maxLength": 512
+        },
+        "parameter": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "enum": [
+                "JDK_TOOL",
+                "ALPHA_CI_GIT_COMMIT",
+                "BETA_CI_GIT_COMMIT"
+              ]
+            }
+          ]
+        },
+        "sourceSha": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            }
+          ]
+        },
+        "expectedTimer": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[^\\x00-\\x1f\\x7f]+$"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "bootstrap-sha-parameter"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "parameter": {
+                "type": "string"
+              },
+              "sourceSha": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{40}$"
+              },
+              "expectedTimer": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "parameter-default"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "parameter": {
+                "const": "JDK_TOOL"
+              },
+              "sourceSha": {
+                "type": "null"
+              },
+              "expectedTimer": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "pipeline-scm-adoption"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "parameter": {
+                "type": "null"
+              },
+              "sourceSha": {
+                "type": "null"
+              },
+              "expectedTimer": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "timer-trigger-removal"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "parameter": {
+                "type": "null"
+              },
+              "sourceSha": {
+                "type": "null"
+              },
+              "expectedTimer": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "provenance": {
+      "type": "object",
+      "required": [
+        "profile",
+        "tool",
+        "policyImplementationSha256"
+      ],
+      "properties": {
+        "profile": {
+          "type": "object",
+          "required": [
+            "name",
+            "version",
+            "sourceSha",
+            "implementationSha256",
+            "dirty"
+          ],
+          "properties": {
+            "name": {
+              "const": "alpha-beta"
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "sourceSha": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            },
+            "implementationSha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "dirty": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "tool": {
+          "type": "object",
+          "required": [
+            "repo",
+            "resolvedSha",
+            "entrypointSha256"
+          ],
+          "properties": {
+            "repo": {
+              "const": "products/alpha/alpha_ci"
+            },
+            "resolvedSha": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            },
+            "entrypointSha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "policyImplementationSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "beforeSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "candidateSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "direction": {
+      "enum": [
+        "apply",
+        "rollback"
+      ]
+    },
+    "applyClaim": {
+      "enum": [
+        null,
+        true
+      ]
+    },
+    "rollbackClaim": {
+      "enum": [
+        null,
+        true
+      ]
+    },
+    "applyResult": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "observedSha256",
+            "verified"
+          ],
+          "properties": {
+            "observedSha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "verified": {
+              "const": true
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "rollbackBaseline": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      ]
+    },
+    "rollbackHash": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      ]
+    },
+    "checks": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "required": [
+          "code",
+          "ok"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "maxLength": 80
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "observedSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "inspection": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "code",
+            "ok"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "maxLength": 80
+            },
+            "ok": {
+              "type": "boolean"
+            },
+            "observedSha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "export": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "sha256",
+            "size"
+          ],
+          "properties": {
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65536
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "execution": {
+      "type": "object",
+      "required": [
+        "requested",
+        "actual"
+      ],
+      "properties": {
+        "requested": {
+          "enum": [
+            "immediate",
+            "async",
+            "wait"
+          ]
+        },
+        "actual": {
+          "enum": ["immediate", "async"]
+        }
+      },
+      "additionalProperties": false
+    },
+    "changes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1024
+      }
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "planned"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "direction": {
+            "const": "apply"
+          },
+          "applyClaim": {
+            "type": "null"
+          },
+          "rollbackClaim": {
+            "type": "null"
+          },
+          "applyResult": {
+            "type": "null"
+          },
+          "rollbackBaseline": {
+            "type": "null"
+          },
+          "rollbackHash": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "enum": [
+              "applying",
+              "applied",
+              "rollback_planned",
+              "rolling_back",
+              "rolled_back",
+              "needs_reconciliation"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "applyClaim": {
+            "const": true
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "enum": [
+              "rollback_planned",
+              "rolling_back",
+              "rolled_back"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "direction": {
+            "const": "rollback"
+          },
+          "applyResult": {
+            "type": "object"
+          },
+          "rollbackBaseline": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "rollbackHash": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "enum": [
+              "applying",
+              "applied"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "direction": {
+            "const": "apply"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "enum": [
+              "rolling_back",
+              "rolled_back"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rollbackClaim": {
+            "const": true
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "applied"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "applyClaim": {
+            "const": true
+          },
+          "direction": {
+            "const": "apply"
+          },
+          "applyResult": {
+            "type": "object"
+          },
+          "checks": {
+            "minItems": 1,
+            "contains": {
+              "type": "object",
+              "required": [
+                "code",
+                "ok",
+                "observedSha256"
+              ],
+              "properties": {
+                "code": {
+                  "const": "applied_verified"
+                },
+                "ok": {
+                  "const": true
+                },
+                "observedSha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "rolled_back"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rollbackClaim": {
+            "const": true
+          },
+          "direction": {
+            "const": "rollback"
+          },
+          "applyResult": {
+            "type": "object"
+          },
+          "checks": {
+            "minItems": 1,
+            "contains": {
+              "type": "object",
+              "required": [
+                "code",
+                "ok",
+                "observedSha256"
+              ],
+              "properties": {
+                "code": {
+                  "const": "restored_verified"
+                },
+                "ok": {
+                  "const": true
+                },
+                "observedSha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,729 @@
+{
+  "$id": "jx://schemas/v1/envelope",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": [
+    "protocolVersion", "schema", "requestId", "operationId", "command",
+    "status", "profile", "target", "risk", "data", "evidence", "warnings",
+    "nextActions", "limits", "error"
+  ],
+  "properties": {
+    "protocolVersion": {"const": "1.0"},
+    "schema": {"type": "string", "pattern": "^jx://schemas/v1/[A-Za-z0-9][A-Za-z0-9_-]*$"},
+    "requestId": {"type": "string", "pattern": "^req_[A-Za-z0-9_-]+$"},
+    "operationId": {
+      "anyOf": [
+        {"type": "null"},
+        {"type": "string", "pattern": "^op_[A-Za-z0-9_-]+$"}
+      ]
+    },
+    "command": {"type": "string", "minLength": 1},
+    "status": {"enum": ["succeeded", "failed"]},
+    "profile": {
+      "anyOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "required": [
+            "name", "version", "sourceSha", "implementationSha256", "dirty",
+            "selection", "reasons", "redactionKeys"
+          ],
+          "properties": {
+            "name": {"type": "string", "minLength": 1},
+            "version": {"type": "string", "minLength": 1},
+            "sourceSha": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+            "implementationSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "dirty": {"type": "boolean"},
+            "selection": {"enum": ["automatic", "explicit"]},
+            "reasons": {"type": "array", "items": {"type": "string", "minLength": 1}},
+            "redactionKeys": {"type": "array", "items": {"type": "string", "minLength": 1}}
+          },
+          "additionalProperties": true
+        }
+      ]
+    },
+    "target": {
+      "anyOf": [
+        {"type": "null"},
+        {"type": "object", "additionalProperties": true}
+      ]
+    },
+    "risk": {
+      "type": "object",
+      "required": ["level", "policy", "decision"],
+      "properties": {
+        "level": {"enum": ["R0", "R1", "R2", "R3"]},
+        "policy": {"type": "string", "minLength": 1},
+        "decision": {"enum": ["allow", "deny"]}
+      },
+      "additionalProperties": true
+    },
+    "data": {"type": "object", "additionalProperties": true},
+    "evidence": {
+      "anyOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "required": ["bundleId", "sha256"],
+          "properties": {
+            "bundleId": {"type": "string", "pattern": "^ev_[A-Za-z0-9_-]+$"},
+            "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+          },
+          "additionalProperties": true
+        }
+      ]
+    },
+    "warnings": {"type": "array"},
+    "nextActions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["command", "reason"],
+        "properties": {
+          "command": {"type": "string", "minLength": 1},
+          "reason": {"type": "string", "minLength": 1}
+        },
+        "additionalProperties": true
+      }
+    },
+    "limits": {
+      "type": "object",
+      "required": ["omittedItems", "omittedBytes", "nextCursor"],
+      "properties": {
+        "omittedItems": {"type": "integer", "minimum": 0},
+        "omittedBytes": {"type": "integer", "minimum": 0},
+        "nextCursor": {"type": ["string", "null"], "minLength": 1}
+      },
+      "additionalProperties": true
+    },
+    "error": {
+      "anyOf": [
+        {"type": "null"},
+        {"$ref": "jx://schemas/v1/error"}
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"status": {"const": "succeeded"}}},
+      "then": {"properties": {"profile": {"not": {"type": "null"}}, "error": {"type": "null"}}},
+      "else": {"properties": {"error": {"$ref": "jx://schemas/v1/error"}}}
+    },
+    {
+      "if": {
+        "properties": {"schema": {"const": "jx://schemas/v1/capabilities-result"}},
+        "required": ["schema"]
+      },
+      "then": {
+        "properties": {
+          "command": {"const": "capabilities"},
+          "data": {"$ref": "jx://schemas/v1/capabilities-result"}
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {"schema": {"const": "jx://schemas/v1/doctor-result"}},
+        "required": ["schema"]
+      },
+      "then": {
+        "properties": {
+          "command": {"const": "doctor"},
+          "data": {"$ref": "jx://schemas/v1/doctor-result"}
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "data": {
+                  "type": "object",
+                  "required": ["summary"],
+                  "properties": {
+                    "summary": {
+                      "type": "object",
+                      "required": ["failed"],
+                      "properties": {
+                        "failed": {"type": "integer", "minimum": 1}
+                      },
+                      "additionalProperties": true
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "status": {"const": "failed"},
+                "error": {
+                  "type": "object",
+                  "required": ["code"],
+                  "properties": {"code": {"const": "doctor_failed"}},
+                  "additionalProperties": true
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "status": {"const": "succeeded"},
+                "error": {"type": "null"}
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "schema": {
+            "const": "jx://schemas/v1/observation-result"
+          }
+        },
+        "required": [
+          "schema"
+        ]
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "const": "succeeded"
+          },
+          "target": {
+            "type": "object",
+            "required": [
+              "jenkinsOrigin",
+              "job",
+              "builds"
+            ],
+            "properties": {
+              "jenkinsOrigin": {
+                "const": "https://jenkins.example.com"
+              },
+              "job": {
+                "type": "string",
+                "pattern": "^(ALPHA|BETA)/"
+              },
+              "builds": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "maxItems": 2
+              }
+            },
+            "additionalProperties": true
+          },
+          "command": {
+            "enum": [
+              "status",
+              "stages",
+              "tests",
+              "diff",
+              "log",
+              "queue",
+              "artifacts"
+            ]
+          },
+          "data": {
+            "$ref": "jx://schemas/v1/observation-result"
+          }
+        },
+        "oneOf": [
+          {
+            "properties": {
+              "command": {
+                "const": "status"
+              },
+              "data": {
+                "properties": {
+                  "kind": {
+                    "const": "status"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "command": {
+                "const": "stages"
+              },
+              "data": {
+                "properties": {
+                  "kind": {
+                    "const": "stages"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "command": {
+                "const": "tests"
+              },
+              "data": {
+                "properties": {
+                  "kind": {
+                    "const": "tests"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "command": {
+                "const": "diff"
+              },
+              "data": {
+                "properties": {
+                  "kind": {
+                    "const": "diff"
+                  }
+                }
+              }
+            }
+          },
+          {"properties": {"command": {"const": "log"}, "data": {"properties": {"kind": {"const": "log"}}}}},
+          {
+            "properties": {
+              "command": {
+                "const": "queue"
+              },
+              "data": {
+                "properties": {
+                  "kind": {
+                    "const": "queue"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "command": {
+                "const": "artifacts"
+              },
+              "data": {
+                "properties": {
+                  "kind": {
+                    "const": "artifacts"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "schema": {
+            "const": "jx://schemas/v1/context-result"
+          }
+        },
+        "required": [
+          "schema"
+        ]
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "const": "succeeded"
+          },
+          "target": {
+            "type": "object",
+            "required": [
+              "jenkinsOrigin",
+              "job",
+              "builds"
+            ],
+            "properties": {
+              "jenkinsOrigin": {
+                "const": "https://jenkins.example.com"
+              },
+              "job": {
+                "type": "string",
+                "pattern": "^(ALPHA|BETA)/"
+              },
+              "builds": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "maxItems": 1,
+                "minItems": 1
+              }
+            },
+            "additionalProperties": true
+          },
+          "command": {
+            "enum": [
+              "context",
+              "triage"
+            ]
+          },
+          "data": {
+            "$ref": "jx://schemas/v1/context-result"
+          }
+        },
+        "oneOf": [
+          {
+            "properties": {
+              "command": {
+                "const": "context"
+              },
+              "data": {
+                "properties": {
+                  "kind": {
+                    "const": "context"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "command": {
+                "const": "triage"
+              },
+              "data": {
+                "properties": {
+                  "kind": {
+                    "const": "triage"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "schema": {
+            "const": "jx://schemas/v1/gate-result"
+          }
+        },
+        "required": [
+          "schema"
+        ]
+      },
+      "then": {
+        "properties": {
+          "command": {
+            "enum": [
+              "gate",
+              "op status",
+              "op resume",
+              "op wait"
+            ]
+          },
+          "operationId": {
+            "type": "string",
+            "pattern": "^op_[0-9a-f]{64}$"
+          },
+          "target": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "risk": {
+            "properties": {
+              "level": {
+                "const": "R1"
+              },
+              "policy": {
+                "const": "alpha-beta-exact-gate-v1"
+              }
+            }
+          },
+          "data": {
+            "$ref": "jx://schemas/v1/gate-result"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "schema": {
+            "const": "jx://schemas/v1/config-result"
+          }
+        },
+        "required": [
+          "schema"
+        ]
+      },
+      "then": {
+        "properties": {
+          "command": {
+            "enum": [
+              "config plan",
+              "config status",
+              "config apply",
+              "config verify",
+              "config rollback-plan",
+              "config rollback",
+              "config export"
+            ]
+          },
+          "operationId": {
+            "type": "string",
+            "pattern": "^op_[0-9a-f]{64}$"
+          },
+          "target": {
+            "type": "object",
+            "required": [
+              "jenkinsOrigin",
+              "job",
+              "builds"
+            ],
+            "properties": {
+              "jenkinsOrigin": {
+                "const": "https://jenkins.example.com"
+              },
+              "job": {
+                "type": "string",
+                "pattern": "^(ALPHA|BETA)/",
+                "maxLength": 512
+              },
+              "builds": {
+                "const": []
+              }
+            },
+            "additionalProperties": true
+          },
+          "risk": {
+            "properties": {
+              "level": {
+                "const": "R2"
+              },
+              "policy": {
+                "const": "alpha-beta-declared-config-v1"
+              },
+              "decision": {
+                "const": "allow"
+              }
+            }
+          },
+          "data": {
+            "$ref": "jx://schemas/v1/config-result"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "schema": {
+            "const": "jx://schemas/v1/operations-result"
+          }
+        },
+        "required": [
+          "schema"
+        ]
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "const": "succeeded"
+          },
+          "command": {
+            "const": "operations"
+          },
+          "target": {
+            "type": "null"
+          },
+          "operationId": {
+            "type": "null"
+          },
+          "data": {
+            "$ref": "jx://schemas/v1/operations-result"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "schema": {
+            "const": "jx://schemas/v1/extended-result"
+          }
+        },
+        "required": [
+          "schema"
+        ]
+      },
+      "then": {
+        "properties": {
+          "command": {
+            "enum": [
+              "running",
+              "inspect",
+              "sources",
+              "wait"
+            ]
+          },
+          "data": {
+            "$ref": "jx://schemas/v1/extended-result"
+          },
+          "target": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "schema": {
+            "const": "jx://schemas/v1/control-result"
+          }
+        },
+        "required": [
+          "schema"
+        ]
+      },
+      "then": {
+        "properties": {
+          "command": {
+            "enum": [
+              "build",
+              "abort",
+              "copy-job",
+              "create-scm-job",
+              "wait",
+              "op status",
+              "op resume",
+              "op wait",
+              "op reconcile",
+              "op result"
+            ]
+          },
+          "data": {
+            "$ref": "jx://schemas/v1/control-result"
+          },
+          "target": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "schema": {
+            "const": "jx://schemas/v1/diagnosis-result"
+          }
+        },
+        "required": [
+          "schema"
+        ]
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "const": "succeeded"
+          },
+          "command": {
+            "const": "diagnose"
+          },
+          "target": {
+            "type": "object",
+            "required": [
+              "jenkinsOrigin",
+              "job",
+              "builds"
+            ],
+            "properties": {
+              "jenkinsOrigin": {
+                "const": "https://jenkins.example.com"
+              },
+              "job": {
+                "type": "string",
+                "pattern": "^(ALPHA|BETA)/",
+                "maxLength": 4096
+              },
+              "builds": {
+                "type": "array",
+                "maxItems": 1,
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "uniqueItems": true,
+                "minItems": 1
+              }
+            },
+            "additionalProperties": true
+          },
+          "data": {
+            "$ref": "jx://schemas/v1/diagnosis-result"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "schema": {
+            "const": "jx://schemas/v1/history-result"
+          }
+        },
+        "required": [
+          "schema"
+        ]
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "const": "succeeded"
+          },
+          "command": {
+            "const": "history"
+          },
+          "target": {
+            "type": "object",
+            "required": [
+              "jenkinsOrigin",
+              "job",
+              "builds"
+            ],
+            "properties": {
+              "jenkinsOrigin": {
+                "const": "https://jenkins.example.com"
+              },
+              "job": {
+                "type": "string",
+                "pattern": "^(ALPHA|BETA)/",
+                "maxLength": 4096
+              },
+              "builds": {
+                "type": "array",
+                "maxItems": 20,
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "uniqueItems": true
+              }
+            },
+            "additionalProperties": true
+          },
+          "data": {
+            "$ref": "jx://schemas/v1/history-result"
+          }
+        }
+      }
+    }
+  ],
+  "additionalProperties": true
+}

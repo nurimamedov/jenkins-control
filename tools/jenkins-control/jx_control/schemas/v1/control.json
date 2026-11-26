@@ -1,0 +1,196 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "additionalProperties": true,
+  "$id": "jx://schemas/v1/control-result",
+  "required": [
+    "state",
+    "requestHash",
+    "request",
+    "receipt",
+    "buildNumber",
+    "result",
+    "revision",
+    "execution"
+  ],
+  "properties": {
+    "state": {
+      "enum": [
+        "planned",
+        "submitting",
+        "queued",
+        "running",
+        "succeeded",
+        "failed",
+        "needs_reconciliation",
+        "not_submitted"
+      ]
+    },
+    "requestHash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "request": {
+      "type": "object",
+      "required": [
+        "action",
+        "jenkinsOrigin",
+        "job",
+        "builds",
+        "parameters",
+        "destination",
+        "sourceSha256",
+        "configurationSha256",
+        "profile",
+        "policy"
+      ],
+      "properties": {
+        "action": {
+          "enum": [
+            "build",
+            "abort",
+            "copy-job",
+            "create-scm-job",
+            "wait"
+          ]
+        },
+        "jenkinsOrigin": {
+          "const": "https://jenkins.example.com"
+        },
+        "job": {
+          "type": "string",
+          "pattern": "^(ALPHA|BETA)/"
+        },
+        "builds": {
+          "type": "array",
+          "maxItems": 1,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "parameters": {
+          "type": "object",
+          "maxProperties": 64,
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 4096
+          }
+        },
+        "scm": {
+          "type": "object",
+          "required": ["branch", "scriptPath"],
+          "additionalProperties": false,
+          "properties": {"branch": {"type": "string"}, "scriptPath": {"type": "string"}}
+        },
+        "destination": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sourceSha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "configurationSha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "profile": {
+          "type": "object",
+          "required": [
+            "name",
+            "version",
+            "sourceSha",
+            "implementationSha256",
+            "dirty"
+          ],
+          "properties": {
+            "name": {
+              "const": "alpha-beta"
+            },
+            "version": {
+              "type": "string"
+            },
+            "sourceSha": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            },
+            "implementationSha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "dirty": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "policy": {
+          "const": "alpha-beta-job-control-v1"
+        }
+      },
+      "additionalProperties": false
+    },
+    "receipt": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "buildNumber": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    },
+    "result": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "execution": {
+      "type": "object",
+      "required": [
+        "requested",
+        "actual"
+      ],
+      "properties": {
+        "requested": {
+          "enum": [
+            "immediate",
+            "async",
+            "wait"
+          ]
+        },
+        "actual": {
+          "enum": [
+            "immediate",
+            "async"
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "observedConfigurationSha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

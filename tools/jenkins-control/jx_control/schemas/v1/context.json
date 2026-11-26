@@ -1,0 +1,310 @@
+{
+  "type": "object",
+  "required": ["backend", "kind", "items", "sections", "summary", "execution", "complete"],
+  "properties": {
+    "backend": {"enum": [{"name": "jkit", "version": "0.6.0-ext.2"}, {"name": "jkit", "version": "0.6.0-ext.3"}, {"name": "jkit", "version": "0.6.0-ext.4"}, {"name": "jkit", "version": "0.10.1-ext.1"}, {"name": "jkit", "version": "0.10.1-ext.2"}, {"name": "jkit", "version": "0.10.1-ext.3"}, {"name": "jkit", "version": "0.10.1-ext.4"}]},
+    "kind": {"enum": ["context", "triage"]},
+    "items": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["number", "result", "building", "duration", "timestamp", "url", "kind", "build", "evidence"],
+            "properties": {
+              "number": {"type": "integer", "minimum": 1},
+              "result": {"enum": ["", "SUCCESS", "FAILURE", "UNSTABLE", "ABORTED", "NOT_BUILT", "BUILDING", "UNKNOWN"]},
+              "building": {"type": "boolean"},
+              "duration": {"type": "integer", "minimum": 0},
+              "timestamp": {"type": "integer", "minimum": 0},
+              "url": {"type": "string", "maxLength": 4096},
+              "kind": {"const": "build"},
+              "build": {"type": "integer", "minimum": 1},
+              "evidence": {"type": "string", "maxLength": 4096}
+            },
+            "additionalProperties": true
+          },
+          {
+            "type": "object",
+            "required": ["id", "name", "path", "type", "status", "durationMillis", "kind", "build", "evidence"],
+            "properties": {
+              "id": {"type": "string", "maxLength": 4096},
+              "name": {"type": "string", "maxLength": 4096},
+              "path": {"type": "string", "maxLength": 4096},
+              "type": {"type": "string", "maxLength": 4096},
+              "status": {"type": "string", "maxLength": 4096},
+              "durationMillis": {"type": "integer", "minimum": 0},
+              "kind": {"const": "stage"},
+              "build": {"type": "integer", "minimum": 1},
+              "evidence": {"type": "string", "maxLength": 4096}
+            },
+            "additionalProperties": true
+          },
+          {
+            "type": "object",
+            "required": ["suite", "className", "name", "status", "duration", "errorDetails", "kind", "build", "evidence"],
+            "properties": {
+              "suite": {"type": "string", "maxLength": 4096},
+              "className": {"type": "string", "maxLength": 4096},
+              "name": {"type": "string", "maxLength": 4096},
+              "status": {"enum": ["FAILED", "REGRESSION", "PASSED", "FIXED", "SKIPPED"]},
+              "duration": {"type": "number", "minimum": 0},
+              "errorDetails": {"type": "string", "maxLength": 4096},
+              "kind": {"const": "test"},
+              "build": {"type": "integer", "minimum": 1},
+              "evidence": {"type": "string", "maxLength": 4096}
+            },
+            "additionalProperties": true
+          },
+          {
+            "type": "object",
+            "required": ["name", "value", "kind", "build", "evidence"],
+            "properties": {
+              "name": {"type": "string", "maxLength": 4096},
+              "value": {"type": "string", "maxLength": 4096},
+              "kind": {"const": "parameter"},
+              "build": {"type": "integer", "minimum": 1},
+              "evidence": {"type": "string", "maxLength": 4096}
+            },
+            "additionalProperties": true
+          },
+          {
+            "type": "object",
+            "required": ["hash", "author", "message", "kind", "build", "evidence"],
+            "properties": {
+              "hash": {"type": "string", "maxLength": 4096},
+              "author": {"type": "string", "maxLength": 4096},
+              "message": {"type": "string", "maxLength": 4096},
+              "kind": {"const": "commit"},
+              "build": {"type": "integer", "minimum": 1},
+              "evidence": {"type": "string", "maxLength": 4096}
+            },
+            "additionalProperties": true
+          },
+          {
+            "type": "object",
+            "required": ["name", "hash", "basis", "kind", "build", "evidence"],
+            "properties": {
+              "name": {"type": "string", "maxLength": 4096},
+              "hash": {"type": "string", "maxLength": 4096},
+              "basis": {"enum": ["declared_parameter", "changeset_commit"]},
+              "kind": {"const": "source"},
+              "build": {"type": "integer", "minimum": 1},
+              "evidence": {"type": "string", "maxLength": 4096}
+            },
+            "additionalProperties": true
+          },
+          {
+            "type": "object",
+            "required": ["text", "scope", "kind", "build", "evidence"],
+            "properties": {
+              "text": {"type": "string", "maxLength": 4096},
+              "scope": {"const": "tail_80_lines"},
+              "kind": {"const": "log"},
+              "build": {"type": "integer", "minimum": 1},
+              "evidence": {"type": "string", "maxLength": 4096}
+            },
+            "additionalProperties": true
+          },
+          {
+            "type": "object",
+            "required": ["job", "number", "url", "relation", "kind", "build", "evidence"],
+            "properties": {
+              "job": {"type": "string", "maxLength": 4096},
+              "number": {"type": "integer", "minimum": 1},
+              "url": {"type": "string", "maxLength": 4096},
+              "relation": {"const": "unverified_log_reference"},
+              "kind": {"const": "downstream"},
+              "build": {"type": "integer", "minimum": 1},
+              "evidence": {"type": "string", "maxLength": 4096}
+            },
+            "additionalProperties": true
+          },
+          {
+            "type": "object",
+            "required": ["path", "type", "old", "new", "oldPresent", "newPresent", "baselineEvidence", "kind", "build", "evidence"],
+            "properties": {
+              "path": {"type": "string", "maxLength": 4096},
+              "type": {"type": "string", "maxLength": 4096},
+              "old": {"type": "string", "maxLength": 4096},
+              "new": {"type": "string", "maxLength": 4096},
+              "oldPresent": {"type": "boolean"},
+              "newPresent": {"type": "boolean"},
+              "baselineEvidence": {"type": "string", "maxLength": 4096},
+              "kind": {"const": "stageChange"},
+              "build": {"type": "integer", "minimum": 1},
+              "evidence": {"type": "string", "maxLength": 4096}
+            },
+            "additionalProperties": true
+          },
+          {
+            "type": "object",
+            "required": [
+              "suite",
+              "className",
+              "name",
+              "old",
+              "new",
+              "oldPresent",
+              "newPresent",
+              "baselineEvidence",
+              "kind",
+              "build",
+              "evidence"
+            ],
+            "properties": {
+              "suite": {"type": "string", "maxLength": 4096},
+              "className": {"type": "string", "maxLength": 4096},
+              "name": {"type": "string", "maxLength": 4096},
+              "old": {"type": "string", "maxLength": 4096},
+              "new": {"type": "string", "maxLength": 4096},
+              "oldPresent": {"type": "boolean"},
+              "newPresent": {"type": "boolean"},
+              "baselineEvidence": {"type": "string", "maxLength": 4096},
+              "kind": {"const": "testChange"},
+              "build": {"type": "integer", "minimum": 1},
+              "evidence": {"type": "string", "maxLength": 4096}
+            },
+            "additionalProperties": true
+          },
+          {
+            "type": "object",
+            "required": ["name", "old", "new", "oldPresent", "newPresent", "baselineEvidence", "kind", "build", "evidence"],
+            "properties": {
+              "name": {"type": "string", "maxLength": 4096},
+              "old": {"type": "string", "maxLength": 4096},
+              "new": {"type": "string", "maxLength": 4096},
+              "oldPresent": {"type": "boolean"},
+              "newPresent": {"type": "boolean"},
+              "baselineEvidence": {"type": "string", "maxLength": 4096},
+              "kind": {"const": "parameterChange"},
+              "build": {"type": "integer", "minimum": 1},
+              "evidence": {"type": "string", "maxLength": 4096}
+            },
+            "additionalProperties": true
+          },
+          {
+            "type": "object",
+            "required": [
+              "fileName",
+              "relativePath",
+              "url",
+              "kind",
+              "build",
+              "evidence"
+            ],
+            "properties": {
+              "fileName": {
+                "type": "string",
+                "maxLength": 4096
+              },
+              "relativePath": {
+                "type": "string",
+                "maxLength": 4096
+              },
+              "url": {
+                "type": "string",
+                "maxLength": 4096
+              },
+              "kind": {
+                "const": "artifact"
+              },
+              "build": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "evidence": {
+                "type": "string",
+                "maxLength": 4096
+              }
+            },
+            "additionalProperties": true
+          }
+        ]
+      }
+    },
+    "sections": {
+      "type": "array",
+      "minItems": 10,
+      "maxItems": 14,
+      "items": {
+        "type": "object",
+        "required": ["name", "build", "state", "reason", "count"],
+        "properties": {
+          "name": {
+            "enum": [
+              "status",
+              "parameters",
+              "commits",
+              "stages",
+              "tests",
+              "log",
+              "sourceRevisions",
+              "downstream",
+              "artifacts",
+              "comparison"
+            ]
+          },
+          "build": {"type": "integer", "minimum": 1},
+          "state": {"enum": ["available", "partial", "missing", "not_requested"]},
+          "reason": {
+            "enum": [
+              "observed",
+              "backend_warning",
+              "backend_failed",
+              "backend_no_data",
+              "not_exposed",
+              "checkout_unverified",
+              "tail_only",
+              "unverified_references",
+              "control_unavailable",
+              "comparison_incomplete",
+              "not_requested"
+            ]
+          },
+          "count": {"type": "integer", "minimum": 0}
+        },
+        "additionalProperties": true
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "selectedBuild",
+        "baselineBuild",
+        "baselineSelection",
+        "baselineResult",
+        "itemCount",
+        "failedStageCount",
+        "failedTestCount",
+        "newFailedTestCount",
+        "changedStageCount",
+        "fingerprint"
+      ],
+      "properties": {
+        "selectedBuild": {"type": "integer", "minimum": 1},
+        "baselineBuild": {"anyOf": [{"type": "integer", "minimum": 1}, {"type": "null"}]},
+        "baselineSelection": {"enum": ["none", "explicit", "preceding", "last_successful"]},
+        "baselineResult": {"enum": [null, "", "SUCCESS", "FAILURE", "UNSTABLE", "ABORTED", "NOT_BUILT", "BUILDING", "UNKNOWN"]},
+        "itemCount": {"type": "integer", "minimum": 0},
+        "failedStageCount": {"anyOf": [{"type": "integer", "minimum": 0}, {"type": "null"}]},
+        "failedTestCount": {"anyOf": [{"type": "integer", "minimum": 0}, {"type": "null"}]},
+        "newFailedTestCount": {"anyOf": [{"type": "integer", "minimum": 0}, {"type": "null"}]},
+        "changedStageCount": {"anyOf": [{"type": "integer", "minimum": 0}, {"type": "null"}]},
+        "fingerprint": {"anyOf": [{"type": "null"}, {"type": "string", "pattern": "^[0-9a-f]{64}$"}]}
+      },
+      "additionalProperties": true
+    },
+    "execution": {
+      "type": "object",
+      "required": ["requested", "actual"],
+      "properties": {"requested": {"enum": ["immediate", "async", "wait"]}, "actual": {"enum": ["immediate", "async"]}},
+      "additionalProperties": true
+    },
+    "complete": {"const": false}
+  },
+  "additionalProperties": true,
+  "$id": "jx://schemas/v1/context-result",
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

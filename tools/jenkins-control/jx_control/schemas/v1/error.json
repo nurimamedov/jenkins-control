@@ -1,0 +1,13 @@
+{
+  "$id": "jx://schemas/v1/error",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": ["code", "message", "retryable", "details"],
+  "properties": {
+    "code": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+    "message": {"type": "string", "minLength": 1},
+    "retryable": {"type": "boolean"},
+    "details": {"type": "object", "additionalProperties": true}
+  },
+  "additionalProperties": true
+}

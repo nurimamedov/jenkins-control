@@ -1,0 +1,39 @@
+{
+  "$id": "jx://schemas/v1/evidence-manifest",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": [
+    "tier", "outcome", "protocolVersion", "profile", "timestamps",
+    "redaction", "omissions", "artifacts"
+  ],
+  "properties": {
+    "tier": {"enum": [1, 2, 3]},
+    "outcome": {"enum": ["succeeded", "failed", "partial"]},
+    "protocolVersion": {"const": "1.0"},
+    "profile": {"type": "object", "additionalProperties": true},
+    "timestamps": {"type": "object", "additionalProperties": true},
+    "redaction": {
+      "type": "object",
+      "required": ["applied", "fields"],
+      "properties": {
+        "applied": {"const": true},
+        "fields": {"type": "integer", "minimum": 0}
+      },
+      "additionalProperties": true
+    },
+    "omissions": {
+      "type": "object",
+      "required": ["items", "bytes"],
+      "properties": {
+        "items": {"type": "integer", "minimum": 0},
+        "bytes": {"type": "integer", "minimum": 0}
+      },
+      "additionalProperties": true
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {"type": "object", "additionalProperties": true}
+    }
+  },
+  "additionalProperties": true
+}

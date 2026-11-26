@@ -1,0 +1,25 @@
+name: tests
+on: [push, pull_request]
+jobs:
+  unittest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26.0"
+      - name: Build the jkit backend
+        run: |
+          git clone --depth 1 --branch extended https://github.com/nurimamedov/jkit.git "$RUNNER_TEMP/jkit"
+          cd "$RUNNER_TEMP/jkit"
+          CGO_ENABLED=0 go build -trimpath -ldflags '-s -w -X github.com/ysmaoui/jkit/cmd.version=0.10.1-ext.4' -o "$RUNNER_TEMP/jkit-bin" .
+      - name: Use the example profile's remote
+        run: git remote set-url origin https://gitlab.example.com/products/alpha/alpha_ci.git
+      - name: Tests
+        working-directory: tools/jenkins-control
+        env:
+          JX_TEST_JKIT_BIN: ${{ runner.temp }}/jkit-bin
+        run: python3 -m unittest discover -p 'test_*.py'

@@ -1,0 +1,403 @@
+{
+  "$id": "jx://schemas/v1/gate-result",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": [
+    "state",
+    "requestHash",
+    "request",
+    "receipt",
+    "buildNumber",
+    "checks",
+    "revision",
+    "execution"
+  ],
+  "properties": {
+    "state": {
+      "enum": [
+        "planned",
+        "submitting",
+        "queued",
+        "running",
+        "verifying",
+        "succeeded",
+        "failed",
+        "needs_reconciliation"
+      ]
+    },
+    "requestHash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "request": {
+      "type": "object",
+      "required": [
+        "product",
+        "branch",
+        "sha",
+        "jenkinsOrigin",
+        "job",
+        "projectId",
+        "repo",
+        "policy",
+        "profile",
+        "parameters"
+      ],
+      "properties": {
+        "product": {
+          "enum": [
+            "alpha",
+            "beta"
+          ]
+        },
+        "branch": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "jenkinsOrigin": {
+          "const": "https://jenkins.example.com"
+        },
+        "job": {
+          "enum": [
+            "ALPHA/ci-ops/lib_test",
+            "BETA/staging/ci-ops/lib_test"
+          ]
+        },
+        "projectId": {
+          "enum": [
+            6215,
+            5046
+          ]
+        },
+        "repo": {
+          "enum": [
+            "https://gitlab.example.com/products/alpha/alpha_ci.git",
+            "https://gitlab.example.com/products/beta/beta_ci.git"
+          ]
+        },
+        "policy": {
+          "type": "string",
+          "pattern": "^alpha-beta-exact-gate-v[1-9][0-9]*$"
+        },
+        "profile": {
+          "type": "object",
+          "required": [
+            "name",
+            "version",
+            "sourceSha",
+            "implementationSha256",
+            "dirty"
+          ],
+          "properties": {
+            "name": {
+              "const": "alpha-beta"
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sourceSha": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            },
+            "implementationSha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "dirty": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "ALPHA_CI_GIT_BRANCH": {
+              "type": "string"
+            },
+            "ALPHA_CI_GIT_COMMIT": {
+              "type": "string"
+            },
+            "BETA_CI_GIT_BRANCH": {
+              "type": "string"
+            },
+            "BETA_CI_GIT_COMMIT": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "minProperties": 2,
+          "maxProperties": 2
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "product": {
+                "const": "alpha"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "job": {
+                "const": "ALPHA/ci-ops/lib_test"
+              },
+              "projectId": {
+                "const": 6215
+              },
+              "repo": {
+                "const": "https://gitlab.example.com/products/alpha/alpha_ci.git"
+              },
+              "parameters": {
+                "required": [
+                  "ALPHA_CI_GIT_BRANCH",
+                  "ALPHA_CI_GIT_COMMIT"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "product": {
+                "const": "beta"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "job": {
+                "const": "BETA/staging/ci-ops/lib_test"
+              },
+              "projectId": {
+                "const": 5046
+              },
+              "repo": {
+                "const": "https://gitlab.example.com/products/beta/beta_ci.git"
+              },
+              "parameters": {
+                "required": [
+                  "BETA_CI_GIT_BRANCH",
+                  "BETA_CI_GIT_COMMIT"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "receipt": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "job",
+            "queueId",
+            "queueUrl"
+          ],
+          "properties": {
+            "job": {
+              "type": "string"
+            },
+            "queueId": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "queueUrl": {
+              "type": "string",
+              "pattern": "^https://jenkins\\.example\\.com/queue/item/[1-9][0-9]*/$"
+            }
+          },
+          "additionalProperties": true
+        }
+      ]
+    },
+    "buildNumber": {
+      "type": [
+        "null",
+        "integer"
+      ],
+      "minimum": 1
+    },
+    "checks": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "required": [
+          "code",
+          "ok"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "testCount": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "passCount": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "skipCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "statusId": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "artifactSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "execution": {
+      "type": "object",
+      "required": [
+        "requested",
+        "actual"
+      ],
+      "properties": {
+        "requested": {
+          "enum": [
+            "immediate",
+            "async",
+            "wait"
+          ]
+        },
+        "actual": {
+          "enum": ["immediate", "async"]
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "enum": [
+              "queued",
+              "running",
+              "verifying",
+              "succeeded"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "receipt": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "enum": [
+              "running",
+              "verifying",
+              "succeeded"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "buildNumber": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "succeeded"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "checks": {
+            "minItems": 2,
+            "maxItems": 2,
+            "items": [
+              {
+                "type": "object",
+                "required": [
+                  "code",
+                  "ok",
+                  "artifactSha256",
+                  "testCount",
+                  "passCount",
+                  "skipCount"
+                ],
+                "properties": {
+                  "code": {
+                    "const": "evidence_verified"
+                  },
+                  "ok": {
+                    "const": true
+                  }
+                },
+                "additionalProperties": true
+              },
+              {
+                "type": "object",
+                "required": [
+                  "code",
+                  "ok",
+                  "statusId"
+                ],
+                "properties": {
+                  "code": {
+                    "const": "gitlab_success"
+                  },
+                  "ok": {
+                    "const": true
+                  }
+                },
+                "additionalProperties": true
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

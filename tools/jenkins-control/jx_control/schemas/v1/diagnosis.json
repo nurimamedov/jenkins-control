@@ -1,0 +1,321 @@
+{
+  "type": "object",
+  "required": [
+    "kind",
+    "backend",
+    "items",
+    "summary",
+    "execution",
+    "complete"
+  ],
+  "properties": {
+    "kind": {
+      "const": "diagnose"
+    },
+    "backend": {
+      "type": "object",
+      "required": [
+        "name",
+        "version"
+      ],
+      "properties": {
+        "name": {
+          "const": "jkit"
+        },
+        "version": {
+          "enum": [
+            "0.6.0-ext.2",
+            "0.6.0-ext.3",
+            "0.6.0-ext.4",
+            "0.10.1-ext.1",
+            "0.10.1-ext.2", "0.10.1-ext.3", "0.10.1-ext.4"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "items": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "number",
+              "result",
+              "building",
+              "duration",
+              "timestamp",
+              "url",
+              "kind"
+            ],
+            "properties": {
+              "number": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "result": {
+                "enum": [
+                  "",
+                  "SUCCESS",
+                  "FAILURE",
+                  "UNSTABLE",
+                  "ABORTED",
+                  "NOT_BUILT",
+                  "BUILDING",
+                  "UNKNOWN"
+                ]
+              },
+              "building": {
+                "type": "boolean"
+              },
+              "duration": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "timestamp": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "url": {
+                "type": "string",
+                "maxLength": 4096
+              },
+              "kind": {
+                "const": "build"
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "path",
+              "type",
+              "status",
+              "durationMillis",
+              "evidence",
+              "kind"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "maxLength": 4096
+              },
+              "name": {
+                "type": "string",
+                "maxLength": 4096
+              },
+              "path": {
+                "type": "string",
+                "maxLength": 4096
+              },
+              "type": {
+                "type": "string",
+                "maxLength": 4096
+              },
+              "status": {
+                "type": "string",
+                "maxLength": 4096
+              },
+              "durationMillis": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "evidence": {
+                "type": "string",
+                "maxLength": 4096
+              },
+              "kind": {
+                "const": "stage"
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "signature",
+              "category",
+              "text",
+              "scope",
+              "stageId",
+              "stagePath",
+              "evidence",
+              "sampleLine",
+              "kind"
+            ],
+            "properties": {
+              "signature": {
+                "type": "string",
+                "maxLength": 4096
+              },
+              "category": {
+                "type": "string",
+                "maxLength": 4096
+              },
+              "text": {
+                "type": "string",
+                "maxLength": 4096
+              },
+              "scope": {
+                "type": "string",
+                "maxLength": 4096
+              },
+              "stageId": {
+                "type": "string",
+                "maxLength": 4096
+              },
+              "stagePath": {
+                "type": "string",
+                "maxLength": 4096
+              },
+              "evidence": {
+                "type": "string",
+                "maxLength": 4096
+              },
+              "sampleLine": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "kind": {
+                "const": "finding"
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "section",
+              "code",
+              "stageId",
+              "stagePath",
+              "evidence",
+              "kind"
+            ],
+            "properties": {
+              "section": {
+                "type": "string",
+                "maxLength": 4096
+              },
+              "code": {
+                "type": "string",
+                "maxLength": 4096
+              },
+              "stageId": {
+                "type": "string",
+                "maxLength": 4096
+              },
+              "stagePath": {
+                "type": "string",
+                "maxLength": 4096
+              },
+              "evidence": {
+                "type": "string",
+                "maxLength": 4096
+              },
+              "kind": {
+                "const": "gap"
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "findingCount",
+        "gapCount",
+        "sampledStageCount",
+        "candidateStageCount",
+        "sampledConsoleLines",
+        "itemCount",
+        "selectedBuild",
+        "result",
+        "building",
+        "suspectedMaskedFailure"
+      ],
+      "properties": {
+        "findingCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "gapCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sampledStageCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "candidateStageCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sampledConsoleLines": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "itemCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "selectedBuild": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "result": {
+          "enum": [
+            "",
+            "SUCCESS",
+            "FAILURE",
+            "UNSTABLE",
+            "ABORTED",
+            "NOT_BUILT",
+            "BUILDING",
+            "UNKNOWN"
+          ]
+        },
+        "building": {
+          "type": "boolean"
+        },
+        "suspectedMaskedFailure": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "execution": {
+      "type": "object",
+      "required": [
+        "requested",
+        "actual"
+      ],
+      "properties": {
+        "requested": {
+          "enum": [
+            "immediate",
+            "wait",
+            "async"
+          ]
+        },
+        "actual": {
+          "const": "immediate"
+        }
+      },
+      "additionalProperties": true
+    },
+    "complete": {
+      "const": false
+    }
+  },
+  "additionalProperties": false,
+  "$id": "jx://schemas/v1/diagnosis-result",
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

@@ -1,0 +1,1056 @@
+{
+  "schemaVersion": 2,
+  "line": "ALPHA",
+  "rootFolder": "ALPHA",
+  "source": {
+    "repo": "products/alpha/alpha_ci",
+    "requestedRef": "develop",
+    "credentialId": "alpha_tech_user_username_with_password"
+  },
+  "channels": {
+    "alerts": "ci-alerts"
+  },
+  "jobs": [
+    {
+      "id": "build-develop-alpha",
+      "path": "Build Develop ALPHA",
+      "scriptPath": "build_develop_release/build_develop_alpha.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "canonical",
+      "aliases": [],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "continuous",
+        "expectedCadence": "PT1H"
+      }
+    },
+    {
+      "id": "build-full",
+      "path": "Build_Full",
+      "scriptPath": "build_develop_release/build_full_alias.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "canonical",
+      "aliases": [],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "manual"
+      }
+    },
+    {
+      "id": "legacy-publishtoartifactory-build-full",
+      "path": "publishToArtifactory/Build_Full",
+      "scriptPath": "build_develop_release/build_deploy_develop_release.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "legacy",
+      "aliases": [],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "daily",
+        "expectedCadence": "PT24H",
+        "grace": "PT2H",
+        "scheduleSource": "jenkinsfile",
+        "scheduleRole": "build-full"
+      }
+    },
+    {
+      "id": "capacity-snapshot",
+      "path": "cloud/capacity_snapshot",
+      "scriptPath": "cloud/capacity_snapshot.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "canonical",
+      "aliases": [
+        "Environment/capacity_snapshot"
+      ],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "continuous",
+        "expectedCadence": "PT5M"
+      }
+    },
+    {
+      "id": "common-install",
+      "path": "Environment/common_install_ALPHA_BETA",
+      "scriptPath": "cloud/common_install_ALPHA_BETA.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "canonical",
+      "aliases": [
+        "Create_MockStand",
+        "cloud/common_install_ALPHA_BETA"
+      ],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "manual"
+      }
+    },
+    {
+      "id": "compile-develop",
+      "path": "Utils/compile_project_develop",
+      "scriptPath": "build_develop_release/compile_project_develop.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "canonical",
+      "aliases": [
+        "build_develop_release/compile_project_develop",
+        "publishToArtifactory/compile_project_develop"
+      ],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "manual"
+      }
+    },
+    {
+      "id": "compile-develop-multibranch",
+      "path": "Compile_ALPHA_Develop_Multibranch",
+      "scriptPath": "build_develop_release/compile_project_develop.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "legacy",
+      "aliases": [],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "business-hours",
+        "expectedCadence": "PT2H"
+      }
+    },
+    {
+      "id": "create-vm",
+      "path": "Environment/create_VM_cloud",
+      "scriptPath": "cloud/create_VM_cloud.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "canonical",
+      "aliases": [
+        "cloud/create_VM_cloud"
+      ],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "manual"
+      }
+    },
+    {
+      "id": "golden-image-daily",
+      "path": "cloud/golden_image_daily",
+      "scriptPath": "cloud/golden_image_daily.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "canonical",
+      "aliases": [
+        "Environment/golden_image_daily"
+      ],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "daily",
+        "expectedCadence": "PT24H"
+      }
+    },
+    {
+      "id": "integration-tests",
+      "path": "integration_tests/executeIntegrationTests",
+      "scriptPath": "integration_tests/executeIntegrationTests.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "canonical",
+      "aliases": [
+        "Tests/executeIntegrationTests"
+      ],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "manual"
+      }
+    },
+    {
+      "id": "inline-sonar",
+      "path": "Inline_analyzers/sonar",
+      "scriptPath": "analyzers/sonar.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "legacy",
+      "aliases": [],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "weekly",
+        "expectedCadence": "PT168H"
+      }
+    },
+    {
+      "id": "legacy-analyzers-radar",
+      "path": "analyzers/radar",
+      "scriptPath": "analyzers/radar.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "legacy",
+      "aliases": [],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "manual"
+      }
+    },
+    {
+      "id": "legacy-analyzers-xray",
+      "path": "analyzers/Xray",
+      "scriptPath": "analyzers/Xray.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "legacy",
+      "aliases": [],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "manual"
+      }
+    },
+    {
+      "id": "legacy-alpha-model-build-and-publish",
+      "path": "alpha_model/build_and_publish",
+      "scriptPath": "alpha_model/build_and_publish.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "legacy",
+      "aliases": [],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "manual"
+      }
+    },
+    {
+      "id": "legacy-alpha-model-deploy-common",
+      "path": "alpha_model/deploy_common",
+      "scriptPath": "alpha_model/deploy_common.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "legacy",
+      "aliases": [],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "manual"
+      }
+    },
+    {
+      "id": "legacy-build-develop-release-build-on-vm",
+      "path": "build_develop_release/build_on_vm",
+      "scriptPath": "build_develop_release/build_on_vm.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "legacy",
+      "aliases": [],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "manual"
+      }
+    },
+    {
+      "id": "legacy-build-for-push",
+      "path": "build_for_push_and_merge_request",
+      "scriptPath": "build_push_merge.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "legacy",
+      "aliases": [],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "manual"
+      }
+    },
+    {
+      "id": "legacy-ci-ops-dashboard-verify",
+      "path": "ci-ops/dashboard_verify",
+      "scriptPath": "util/dashboard_verify.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "legacy",
+      "aliases": [],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "manual"
+      }
+    },
+    {
+      "id": "legacy-ci-ops-lib-test",
+      "path": "ci-ops/lib_test",
+      "scriptPath": "util/ci_lib_test.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "legacy",
+      "aliases": [],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "manual"
+      }
+    },
+    {
+      "id": "legacy-ci-ops-trigger-drift-check",
+      "path": "ci-ops/trigger_drift_check",
+      "scriptPath": "util/trigger_drift_check.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "legacy",
+      "aliases": [],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "manual"
+      }
+    },
+    {
+      "id": "legacy-cloud-bake-golden-image",
+      "path": "cloud/bake_golden_image",
+      "scriptPath": "cloud/bake_golden_image.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "legacy",
+      "aliases": [],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "manual"
+      }
+    },
+    {
+      "id": "legacy-cloud-installdockercompose",
+      "path": "cloud/installDockerCompose",
+      "scriptPath": "cloud/installdockercompose.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "legacy",
+      "aliases": [],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "manual"
+      }
+    },
+    {
+      "id": "legacy-cloud-mockstand-deploy",
+      "path": "cloud/mockstand/deploy",
+      "scriptPath": "cloud/fast_mock/alphaDeploy.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "legacy",
+      "aliases": [],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "manual"
+      }
+    },
+    {
+      "id": "legacy-cloud-mockstand-feature-branch",
+      "path": "cloud/mockstand/feature_branch",
+      "scriptPath": "cloud/fast_mock/featureBranch.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "legacy",
+      "aliases": [],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "manual"
+      }
+    },
+    {
+      "id": "legacy-cloud-mockstand-registry-scheduler",
+      "path": "cloud/mockstand_registry_scheduler",
+      "scriptPath": "cloud/mock_stand_registry_maintenance.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "legacy",
+      "aliases": [],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "continuous",
+        "expectedCadence": "PT1H",
+        "scheduleSource": "jenkinsfile",
+        "scheduleRole": "registry-maintenance"
+      }
+    },
+    {
+      "id": "legacy-cloud-mr-preview-stand",
+      "path": "cloud/mr_preview_stand",
+      "scriptPath": "cloud/mr_preview_stand.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "legacy",
+      "aliases": [],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "manual"
+      }
+    },
+    {
+      "id": "legacy-cloud-remove-vm-cloud",
+      "path": "cloud/remove_VM_cloud",
+      "scriptPath": "cloud/remove_VM_cloud.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "legacy",
+      "aliases": [],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "manual"
+      }
+    },
+    {
+      "id": "legacy-cloud-update-alpha",
+      "path": "cloud/update_ALPHA",
+      "scriptPath": "cloud/update_alpha.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "legacy",
+      "aliases": [],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "manual"
+      }
+    },
+    {
+      "id": "legacy-cloud-update-alpha-beta",
+      "path": "cloud/update_alpha_beta",
+      "scriptPath": "cloud/update_alpha_beta.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "legacy",
+      "aliases": [],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "manual"
+      }
+    },
+    {
+      "id": "legacy-cloud-update-mock-service",
+      "path": "cloud/update_mock_service",
+      "scriptPath": "cloud/update_mock_service.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "legacy",
+      "aliases": [],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "manual"
+      }
+    },
+    {
+      "id": "legacy-docs-build-docs",
+      "path": "Docs/Build_docs",
+      "scriptPath": "docs/BuildDocs.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "legacy",
+      "aliases": [],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "manual"
+      }
+    },
+    {
+      "id": "legacy-docs-publishdocsonportal",
+      "path": "Docs/PublishDocsOnPortal",
+      "scriptPath": "docs/PublishDocsOnPortal.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "legacy",
+      "aliases": [],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "manual"
+      }
+    },
+    {
+      "id": "legacy-integration-tests-storetestresult",
+      "path": "integration_tests/storeTestResult",
+      "scriptPath": "integration_tests/storeTestResult.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "legacy",
+      "aliases": [],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "manual"
+      }
+    },
+    {
+      "id": "legacy-oapi-buildcartridge",
+      "path": "oapi/BuildCartridge",
+      "scriptPath": "oapi/BuildCartridge.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "legacy",
+      "aliases": [],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "manual"
+      }
+    },
+    {
+      "id": "legacy-oapi-checkapi",
+      "path": "oapi/CheckAPI",
+      "scriptPath": "oapi/diff.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "legacy",
+      "aliases": [],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "manual"
+      }
+    },
+    {
+      "id": "legacy-publishtoartifactory-apispecstoartifactory",
+      "path": "publishToArtifactory/apispecsToArtifactory",
+      "scriptPath": "publishToArtifactory/apispecsToArtifactory.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "legacy",
+      "aliases": [],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "manual"
+      }
+    },
+    {
+      "id": "legacy-publishtoartifactory-commontoartifactory",
+      "path": "publishToArtifactory/commonToArtifactory",
+      "scriptPath": "publishToArtifactory/commonToArtifactory.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "legacy",
+      "aliases": [],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "manual"
+      }
+    },
+    {
+      "id": "legacy-publishtoartifactory-dbtoartifactory",
+      "path": "publishToArtifactory/dbToArtifactory",
+      "scriptPath": "publishToArtifactory/dbToArtifactory.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "legacy",
+      "aliases": [],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "manual"
+      }
+    },
+    {
+      "id": "legacy-publishtoartifactory-dockertoartifactory",
+      "path": "publishToArtifactory/dockerToArtifactory",
+      "scriptPath": "publishToArtifactory/dockerToArtifactory.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "legacy",
+      "aliases": [],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "manual"
+      }
+    },
+    {
+      "id": "legacy-publishtoartifactory-helmtoartifactory",
+      "path": "publishToArtifactory/helmToArtifactory",
+      "scriptPath": "publishToArtifactory/helmToArtifactory.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "legacy",
+      "aliases": [],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "manual"
+      }
+    },
+    {
+      "id": "legacy-publishtoartifactory-installtoartifactory",
+      "path": "publishToArtifactory/installToArtifactory",
+      "scriptPath": "publishToArtifactory/installToArtifactory.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "legacy",
+      "aliases": [],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "manual"
+      }
+    },
+    {
+      "id": "legacy-publishtoartifactory-sbomtoartifactory",
+      "path": "publishToArtifactory/sbomToArtifactory",
+      "scriptPath": "publishToArtifactory/sbomToArtifactory.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "legacy",
+      "aliases": [],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "manual"
+      }
+    },
+    {
+      "id": "legacy-publishtoartifactory-ssomockservicetoartifactory",
+      "path": "publishToArtifactory/ssomockserviceToArtifactory",
+      "scriptPath": "publishToArtifactory/ssomockserviceToArtifactory.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "legacy",
+      "aliases": [],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "manual"
+      }
+    },
+    {
+      "id": "legacy-smoke-tests-compile-merge-request",
+      "path": "smoke_tests/compile_merge_request",
+      "scriptPath": "smoke_tests/compileMergeRequestTests.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "legacy",
+      "aliases": [],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "manual"
+      }
+    },
+    {
+      "id": "legacy-smoke-tests-compileautotests",
+      "path": "smoke_tests/compileAutoTests",
+      "scriptPath": "smoke_tests/compileSmokeTests.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "legacy",
+      "aliases": [],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "manual"
+      }
+    },
+    {
+      "id": "legacy-smoke-tests-execute-smoke-tests",
+      "path": "smoke_tests/executeSmokeTests",
+      "scriptPath": "integration_tests/executeIntegrationTests.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "legacy",
+      "aliases": [],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "manual"
+      }
+    },
+    {
+      "id": "legacy-smoke-tests-get-latest-core-commit",
+      "path": "smoke_tests/get_latest_core_commit",
+      "scriptPath": "util/getLastCommit.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "legacy",
+      "aliases": [],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "manual"
+      }
+    },
+    {
+      "id": "legacy-tests-autotests",
+      "path": "tests/AutoTests",
+      "scriptPath": "tests/AutoTests.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "legacy",
+      "aliases": [],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "manual"
+      }
+    },
+    {
+      "id": "legacy-util-auto-merge",
+      "path": "util/auto_merge",
+      "scriptPath": "util/auto_merge.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "legacy",
+      "aliases": [],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "manual"
+      }
+    },
+    {
+      "id": "legacy-util-auto-rerun-on-target",
+      "path": "util/auto_rerun_on_target",
+      "scriptPath": "util/auto_rerun_on_target.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "legacy",
+      "aliases": [],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "manual"
+      }
+    },
+    {
+      "id": "mr-build",
+      "path": "mr-build",
+      "scriptPath": "build_push_merge.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "canonical",
+      "aliases": [
+        "MR_Build"
+      ],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "manual"
+      }
+    },
+    {
+      "id": "nightly",
+      "path": "nightly",
+      "scriptPath": "build_develop_release/nightly.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "canonical",
+      "aliases": [],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "manual"
+      }
+    },
+    {
+      "id": "product-drift-refresh",
+      "path": "Environment/product_drift_refresh",
+      "scriptPath": "cloud/mock_stand_product_drift_refresh.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "canonical",
+      "aliases": [
+        "cloud/mockstand_product_drift_refresh"
+      ],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "continuous",
+        "expectedCadence": "PT5M"
+      }
+    },
+    {
+      "id": "registry-backup-restore-smoke",
+      "path": "cloud/mockstand_registry_backup_restore_smoke",
+      "scriptPath": "cloud/mock_stand_registry_backup_restore_smoke.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "canonical",
+      "aliases": [
+        "Environment/registry_backup_restore_smoke"
+      ],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "manual"
+      }
+    },
+    {
+      "id": "registry-contract-verify",
+      "path": "cloud/mockstand_registry_contract_verify",
+      "scriptPath": "cloud/mock_stand_registry_contract_verify.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "canonical",
+      "aliases": [
+        "Environment/registry_contract_verify"
+      ],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "daily",
+        "expectedCadence": "PT24H"
+      }
+    },
+    {
+      "id": "registry-k6-smoke",
+      "path": "Environment/registry_k6_smoke",
+      "scriptPath": "cloud/mock_stand_registry_k6_smoke.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "canonical",
+      "aliases": [
+        "cloud/mockstand_registry_k6_smoke"
+      ],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "manual"
+      }
+    },
+    {
+      "id": "registry-maintenance-manual",
+      "path": "Environment/registry_maintenance",
+      "scriptPath": "cloud/mock_stand_registry_maintenance.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "legacy",
+      "aliases": [],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "manual"
+      }
+    },
+    {
+      "id": "registry-migration-trigger-check",
+      "path": "cloud/mockstand_registry_migration_trigger_check",
+      "scriptPath": "cloud/mock_stand_registry_migration_trigger_check.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "canonical",
+      "aliases": [
+        "Environment/registry_migration_trigger_check"
+      ],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "daily",
+        "expectedCadence": "PT24H"
+      }
+    },
+    {
+      "id": "scheduled-mock-stands",
+      "path": "cloud/scheduled_mock_stands",
+      "scriptPath": "cloud/mock_stands_scheduler.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "canonical",
+      "aliases": [
+        "Environment/scheduled_mock_stands"
+      ],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "daily",
+        "expectedCadence": "PT24H"
+      }
+    },
+    {
+      "id": "smoke-tests",
+      "path": "Smoke_Tests",
+      "scriptPath": "smoke_tests/executeSmokeTests.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "canonical",
+      "aliases": [
+        "Tests/executeSmokeTests"
+      ],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "business-hours",
+        "expectedCadence": "PT8H"
+      }
+    },
+    {
+      "id": "test-insights-backfill",
+      "path": "Environment/test_insights_backfill",
+      "scriptPath": "cloud/mock_stand_test_insights_backfill.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "canonical",
+      "aliases": [
+        "cloud/mockstand_test_insights_backfill"
+      ],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "manual"
+      }
+    },
+    {
+      "id": "watchdog",
+      "path": "ci-ops/watchdog",
+      "scriptPath": "util/ci_watchdog.groovy",
+      "scm": {
+        "repo": "products/alpha/alpha_ci",
+        "requestedRef": "develop"
+      },
+      "enabled": true,
+      "lifecycle": "canonical",
+      "aliases": [],
+      "monitoring": {
+        "owner": "alpha-ci",
+        "policy": "manual"
+      }
+    }
+  ]
+}

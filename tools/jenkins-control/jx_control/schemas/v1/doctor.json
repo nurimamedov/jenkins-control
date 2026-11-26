@@ -1,0 +1,107 @@
+{
+  "$id": "jx://schemas/v1/doctor-result",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": [
+    "checks", "summary", "remoteAccess", "machineDefaults", "execution"
+  ],
+  "properties": {
+    "checks": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "required": ["name", "status", "details"],
+        "properties": {
+          "name": {
+            "enum": [
+              "python", "profile", "schemas", "journal", "remoteAccess"
+            ]
+          },
+          "status": {"enum": ["pass", "fail", "not_run"]},
+          "details": {
+            "type": "object",
+            "required": ["required"],
+            "properties": {"required": {"type": "boolean"}},
+            "additionalProperties": true
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "name": {
+                  "enum": ["python", "profile", "schemas", "journal"]
+                }
+              },
+              "required": ["name"]
+            },
+            "then": {
+              "properties": {
+                "status": {"enum": ["pass", "fail"]},
+                "details": {
+                  "properties": {"required": {"const": true}}
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {"name": {"const": "remoteAccess"}},
+              "required": ["name"]
+            },
+            "then": {
+              "properties": {
+                "status": {"const": "not_run"},
+                "details": {
+                  "properties": {"required": {"const": false}}
+                }
+              }
+            }
+          }
+        ],
+        "additionalProperties": true
+      },
+      "allOf": [
+        {"contains": {"type": "object", "required": ["name"], "properties": {"name": {"const": "python"}}, "additionalProperties": true}},
+        {"contains": {"type": "object", "required": ["name"], "properties": {"name": {"const": "profile"}}, "additionalProperties": true}},
+        {"contains": {"type": "object", "required": ["name"], "properties": {"name": {"const": "schemas"}}, "additionalProperties": true}},
+        {"contains": {"type": "object", "required": ["name"], "properties": {"name": {"const": "journal"}}, "additionalProperties": true}},
+        {"contains": {"type": "object", "required": ["name"], "properties": {"name": {"const": "remoteAccess"}}, "additionalProperties": true}}
+      ]
+    },
+    "summary": {
+      "type": "object",
+      "required": ["passed", "failed", "notRun"],
+      "properties": {
+        "passed": {"type": "integer", "minimum": 0},
+        "failed": {"type": "integer", "minimum": 0},
+        "notRun": {"type": "integer", "minimum": 0}
+      },
+      "additionalProperties": true
+    },
+    "remoteAccess": {"const": "not_run"},
+    "machineDefaults": {
+      "type": "object",
+      "required": ["nonInteractive", "output", "async", "wait"],
+      "properties": {
+        "nonInteractive": {"type": "boolean"},
+        "output": {"enum": ["human", "json", "jsonl"]},
+        "async": {"type": "boolean"},
+        "wait": {"type": "boolean"}
+      },
+      "additionalProperties": true
+    },
+    "execution": {
+      "type": "object",
+      "required": ["requested", "actual"],
+      "properties": {
+        "requested": {"enum": ["immediate", "async", "wait"]},
+        "actual": {"enum": ["immediate", "async"]}
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

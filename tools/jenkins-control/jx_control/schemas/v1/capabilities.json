@@ -1,0 +1,187 @@
+{
+  "$id": "jx://schemas/v1/capabilities-result",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": [
+    "supportedProtocolMajors", "schemas", "profiles", "features", "flags",
+    "backends", "stage", "machineDefaults", "execution", "disabled"
+  ],
+  "properties": {
+    "supportedProtocolMajors": {
+      "type": "array",
+      "items": [{"type": "integer", "const": 1}],
+      "additionalItems": false,
+      "minItems": 1,
+      "maxItems": 1
+    },
+    "schemas": {
+      "type": "array",
+      "items": {"type": "string", "pattern": "^jx://schemas/v1/[A-Za-z0-9][A-Za-z0-9_-]*$"},
+      "minItems": 1
+    },
+    "profiles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "version"],
+        "properties": {
+          "name": {"type": "string", "minLength": 1},
+          "version": {"type": "string", "minLength": 1}
+        },
+        "additionalProperties": true
+      }
+    },
+    "features": {
+      "type": "object",
+      "required": [
+        "commands", "transports", "riskClasses", "policyTypes",
+        "authorityTypes", "backendTypes"
+      ],
+      "properties": {
+        "commands": {
+          "type": "array",
+          "items": [
+            {"type": "object", "required": ["name", "state"], "properties": {"name": {"const": "capabilities"}, "state": {"const": "supported"}}, "additionalProperties": true},
+            {"type": "object", "required": ["name", "state"], "properties": {"name": {"const": "doctor"}, "state": {"const": "supported"}}, "additionalProperties": true},
+            {"type": "object", "required": ["name", "state"], "properties": {"name": {"const": "diagnose"}, "state": {"const": "supported"}}, "additionalProperties": true},
+            {"type": "object", "required": ["name", "state"], "properties": {"name": {"const": "history"}, "state": {"const": "supported"}}, "additionalProperties": true},
+            {"type": "object", "required": ["name", "state"], "properties": {"name": {"const": "status"}, "state": {"const": "supported"}}, "additionalProperties": true},
+            {"type": "object", "required": ["name", "state"], "properties": {"name": {"const": "stages"}, "state": {"const": "supported"}}, "additionalProperties": true},
+            {"type": "object", "required": ["name", "state"], "properties": {"name": {"const": "tests"}, "state": {"const": "supported"}}, "additionalProperties": true},
+            {"type": "object", "required": ["name", "state"], "properties": {"name": {"const": "diff"}, "state": {"const": "supported"}}, "additionalProperties": true},
+            {"type": "object", "required": ["name", "state"], "properties": {"name": {"const": "log"}, "state": {"const": "supported"}}, "additionalProperties": true},
+            {"type": "object", "required": ["name", "state"], "properties": {"name": {"const": "queue"}, "state": {"const": "supported"}}, "additionalProperties": true},
+            {"type": "object", "required": ["name", "state"], "properties": {"name": {"const": "artifacts"}, "state": {"const": "supported"}}, "additionalProperties": true},
+            {"type": "object", "required": ["name", "state"], "properties": {"name": {"const": "operations"}, "state": {"const": "supported"}}, "additionalProperties": true},
+            {"type": "object", "required": ["name", "state"], "properties": {"name": {"const": "context"}, "state": {"const": "supported"}}, "additionalProperties": true},
+            {"type": "object", "required": ["name", "state"], "properties": {"name": {"const": "triage"}, "state": {"const": "supported"}}, "additionalProperties": true},
+            {"type": "object", "required": ["name", "state"], "properties": {"name": {"const": "gate"}, "state": {"const": "supported"}}, "additionalProperties": true},
+            {"type": "object", "required": ["name", "state"], "properties": {"name": {"const": "op"}, "state": {"const": "supported"}}, "additionalProperties": true},
+            {"type": "object", "required": ["name", "state"], "properties": {"name": {"const": "config"}, "state": {"const": "supported"}}, "additionalProperties": true},
+            {"type": "object", "required": ["name", "state"], "properties": {"name": {"const": "build"}, "state": {"const": "supported"}}, "additionalProperties": true},
+            {"type": "object", "required": ["name", "state"], "properties": {"name": {"const": "abort"}, "state": {"const": "supported"}}, "additionalProperties": true},
+            {"type": "object", "required": ["name", "state"], "properties": {"name": {"const": "copy-job"}, "state": {"const": "supported"}}, "additionalProperties": true},
+            {"type": "object", "required": ["name", "state"], "properties": {"name": {"const": "create-scm-job"}, "state": {"const": "supported"}}, "additionalProperties": true},
+            {"type": "object", "required": ["name", "state"], "properties": {"name": {"const": "running"}, "state": {"const": "supported"}}, "additionalProperties": true},
+            {"type": "object", "required": ["name", "state"], "properties": {"name": {"const": "inspect"}, "state": {"const": "supported"}}, "additionalProperties": true},
+            {"type": "object", "required": ["name", "state"], "properties": {"name": {"const": "sources"}, "state": {"const": "supported"}}, "additionalProperties": true},
+            {"type": "object", "required": ["name", "state"], "properties": {"name": {"const": "wait"}, "state": {"const": "supported"}}, "additionalProperties": true},
+            {"type": "object", "required": ["name", "state"], "properties": {"name": {"const": "jenkins-control"}, "state": {"const": "supported"}}, "additionalProperties": true},
+            {"type": "object", "required": ["name", "state"], "properties": {"name": {"const": "legacy-wrapper-routing"}, "state": {"const": "supported"}}, "additionalProperties": true}
+          ],
+          "additionalItems": false,
+          "minItems": 27,
+          "maxItems": 27
+        },
+        "transports": {
+          "type": "array",
+          "items": [
+            {"type": "object", "required": ["name", "state"], "properties": {"name": {"const": "local"}, "state": {"const": "supported"}}, "additionalProperties": true},
+            {"type": "object", "required": ["name", "state"], "properties": {"name": {"const": "jenkins"}, "state": {"const": "supported"}}, "additionalProperties": true}
+          ],
+          "additionalItems": false,
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "riskClasses": {
+          "type": "array",
+          "items": [
+            {"type": "object", "required": ["name", "state"], "properties": {"name": {"const": "R0"}, "state": {"const": "supported"}}, "additionalProperties": true},
+            {"type": "object", "required": ["name", "state"], "properties": {"name": {"const": "R1"}, "state": {"const": "supported"}}, "additionalProperties": true},
+            {"type": "object", "required": ["name", "state"], "properties": {"name": {"const": "R2"}, "state": {"const": "supported"}}, "additionalProperties": true},
+            {"type": "object", "required": ["name", "state"], "properties": {"name": {"const": "R3"}, "state": {"const": "declared"}}, "additionalProperties": true}
+          ],
+          "additionalItems": false,
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "policyTypes": {
+          "type": "array",
+          "items": [
+            {"type": "object", "required": ["name", "state"], "properties": {"name": {"const": "hash-confirmation"}, "state": {"const": "supported"}}, "additionalProperties": true},
+            {"type": "object", "required": ["name", "state"], "properties": {"name": {"const": "external-approval-broker"}, "state": {"const": "planned"}}, "additionalProperties": true}
+          ],
+          "additionalItems": false,
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "authorityTypes": {
+          "type": "array",
+          "items": [
+            {"type": "object", "required": ["name", "state"], "properties": {"name": {"const": "human-confirmation"}, "state": {"const": "supported"}}, "additionalProperties": true},
+            {"type": "object", "required": ["name", "state"], "properties": {"name": {"const": "approval-token"}, "state": {"const": "planned"}}, "additionalProperties": true},
+            {"type": "object", "required": ["name", "state"], "properties": {"name": {"const": "delegation-lease"}, "state": {"const": "planned"}}, "additionalProperties": true}
+          ],
+          "additionalItems": false,
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "backendTypes": {
+          "type": "array",
+          "items": [
+            {"type": "object", "required": ["name", "state"], "properties": {"name": {"const": "jkit"}, "state": {"const": "supported"}}, "additionalProperties": true},
+            {"type": "object", "required": ["name", "state"], "properties": {"name": {"const": "jenkins-cli"}, "state": {"const": "planned"}}, "additionalProperties": true}
+          ],
+          "additionalItems": false,
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "additionalProperties": true
+    },
+    "flags": {
+      "type": "object",
+      "required": ["implemented", "planned", "yes"],
+      "properties": {
+        "implemented": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "planned": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "yes": {
+          "type": "object",
+          "required": ["nonInteractive", "impliesJson", "asyncUnlessWait", "bypassesPolicy"],
+          "properties": {
+            "nonInteractive": {"const": true},
+            "impliesJson": {"const": true},
+            "asyncUnlessWait": {"const": true},
+            "bypassesPolicy": {"const": false}
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "backends": {"const": [{"name": "jkit", "supportedVersions": ["0.6.0-ext.2", "0.6.0-ext.3", "0.6.0-ext.4", "0.10.1-ext.1", "0.10.1-ext.2", "0.10.1-ext.3", "0.10.1-ext.4"]}]},
+    "stage": {"type": "integer", "const": 5},
+    "machineDefaults": {
+      "type": "object",
+      "required": ["nonInteractive", "output", "async", "wait"],
+      "properties": {
+        "nonInteractive": {"type": "boolean"},
+        "output": {"enum": ["human", "json", "jsonl"]},
+        "async": {"type": "boolean"},
+        "wait": {"type": "boolean"}
+      },
+      "additionalProperties": true
+    },
+    "execution": {
+      "type": "object",
+      "required": ["requested", "actual"],
+      "properties": {
+        "requested": {"enum": ["immediate", "async", "wait"]},
+        "actual": {"enum": ["immediate", "async"]}
+      },
+      "additionalProperties": true
+    },
+    "disabled": {
+      "type": "object",
+      "required": ["jenkinsReads", "jenkinsBuilds", "jenkinsMutations", "shellRouting"],
+      "properties": {
+        "jenkinsReads": {"const": false},
+        "jenkinsBuilds": {"const": false},
+        "jenkinsMutations": {"const": false},
+        "shellRouting": {"const": false}
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

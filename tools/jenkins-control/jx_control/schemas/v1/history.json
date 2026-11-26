@@ -1,0 +1,249 @@
+{
+  "type": "object",
+  "required": [
+    "kind",
+    "backend",
+    "items",
+    "summary",
+    "execution",
+    "complete"
+  ],
+  "properties": {
+    "kind": {
+      "const": "history"
+    },
+    "backend": {
+      "type": "object",
+      "required": [
+        "name",
+        "version"
+      ],
+      "properties": {
+        "name": {
+          "const": "jkit"
+        },
+        "version": {
+          "enum": [
+            "0.6.0-ext.2",
+            "0.6.0-ext.3",
+            "0.6.0-ext.4",
+            "0.10.1-ext.1",
+            "0.10.1-ext.2", "0.10.1-ext.3", "0.10.1-ext.4"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "items": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "number",
+              "result",
+              "building",
+              "duration",
+              "timestamp",
+              "url",
+              "stageState",
+              "stageCount",
+              "graphSha256",
+              "stageError",
+              "kind"
+            ],
+            "properties": {
+              "number": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "result": {
+                "enum": [
+                  "",
+                  "SUCCESS",
+                  "FAILURE",
+                  "UNSTABLE",
+                  "ABORTED",
+                  "NOT_BUILT",
+                  "BUILDING",
+                  "UNKNOWN"
+                ]
+              },
+              "building": {
+                "type": "boolean"
+              },
+              "duration": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "timestamp": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "url": {
+                "type": "string",
+                "maxLength": 4096
+              },
+              "stageState": {
+                "enum": [
+                  "available",
+                  "missing",
+                  "ambiguous",
+                  "partial"
+                ]
+              },
+              "stageCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "graphSha256": {
+                "type": "string",
+                "maxLength": 4096
+              },
+              "stageError": {
+                "type": "string",
+                "maxLength": 4096
+              },
+              "kind": {
+                "const": "build"
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "path",
+              "type",
+              "evidence",
+              "build",
+              "availability",
+              "status",
+              "durationMillis",
+              "kind"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "maxLength": 4096
+              },
+              "name": {
+                "type": "string",
+                "maxLength": 4096
+              },
+              "path": {
+                "type": "string",
+                "maxLength": 4096
+              },
+              "type": {
+                "type": "string",
+                "maxLength": 4096
+              },
+              "evidence": {
+                "type": "string",
+                "maxLength": 4096
+              },
+              "build": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "availability": {
+                "enum": [
+                  "present",
+                  "absent",
+                  "unavailable"
+                ]
+              },
+              "status": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 4096
+              },
+              "durationMillis": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "kind": {
+                "const": "stage"
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "buildCount",
+        "stageColumnCount",
+        "graphVariantCount",
+        "missingGraphCount",
+        "matrixOmittedCells",
+        "itemCount"
+      ],
+      "properties": {
+        "buildCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stageColumnCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "graphVariantCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "missingGraphCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "matrixOmittedCells": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "itemCount": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "execution": {
+      "type": "object",
+      "required": [
+        "requested",
+        "actual"
+      ],
+      "properties": {
+        "requested": {
+          "enum": [
+            "immediate",
+            "wait",
+            "async"
+          ]
+        },
+        "actual": {
+          "const": "immediate"
+        }
+      },
+      "additionalProperties": true
+    },
+    "complete": {
+      "const": false
+    }
+  },
+  "additionalProperties": false,
+  "$id": "jx://schemas/v1/history-result",
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

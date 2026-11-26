@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "rows": [
+    {
+      "line": "ALPHA",
+      "physicalPath": "ALPHA/Utils/space %2F Юникод",
+      "physicalAliases": [
+        "ALPHA/legacy/space %2F Юникод"
+      ],
+      "scriptPath": "util/golden.groovy",
+      "lifecycle": "canonical",
+      "canonicalJson": "{\"lifecycle\":\"canonical\",\"line\":\"ALPHA\",\"physicalAliases\":[\"ALPHA/legacy/space %2F Юникод\"],\"physicalPath\":\"ALPHA/Utils/space %2F Юникод\",\"scriptPath\":\"util/golden.groovy\"}",
+      "canonicalSha256": "05cab564a14121146e3483c582a28c644058ae96f5db0783ce7c1b327d2392c5"
+    },
+    {
+      "line": "BETA",
+      "physicalPath": "BETA/Utils/space %2F Юникод",
+      "physicalAliases": [
+        "BETA/legacy/space %2F Юникод"
+      ],
+      "scriptPath": "util/golden.groovy",
+      "lifecycle": "canonical",
+      "canonicalJson": "{\"lifecycle\":\"canonical\",\"line\":\"BETA\",\"physicalAliases\":[\"BETA/legacy/space %2F Юникод\"],\"physicalPath\":\"BETA/Utils/space %2F Юникод\",\"scriptPath\":\"util/golden.groovy\"}",
+      "canonicalSha256": "7ba0c2493b502d774494a2a5b338dd0452cd33b69594f03adc0da5ef4186f8d9"
+    }
+  ],
+  "guardedApplyCanaries": [
+    {
+      "line": "ALPHA",
+      "sourceRepo": "products/alpha/alpha_ci",
+      "requestedRef": "develop",
+      "physicalPath": "ALPHA/Utils/compile_project_develop",
+      "physicalAliases": [
+        "ALPHA/build_develop_release/compile_project_develop",
+        "ALPHA/publishToArtifactory/compile_project_develop"
+      ],
+      "scriptPath": "build_develop_release/compile_project_develop.groovy",
+      "lifecycle": "canonical"
+    },
+    {
+      "line": "BETA",
+      "sourceRepo": "products/beta/beta_ci",
+      "requestedRef": "develop",
+      "physicalPath": "BETA/Utils/compile_project_develop",
+      "physicalAliases": [
+        "BETA/build_develop_release/compile_project_develop",
+        "BETA/publishToArtifactory/compile_project_develop"
+      ],
+      "scriptPath": "build_develop_release/compile_project_develop.groovy",
+      "lifecycle": "canonical"
+    }
+  ]
+}

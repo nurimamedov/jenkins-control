@@ -1,0 +1,244 @@
+{
+  "commands": [
+    "auth-check",
+    "build",
+    "abort",
+    "alpha-lib-test",
+    "beta-lib-test",
+    "verify-ci-change",
+    "log",
+    "diagnose",
+    "open",
+    "get-job",
+    "inventory-jobs",
+    "seal-control-evidence",
+    "plan-job-xml",
+    "verify-job-plan",
+    "plan-timer-trigger-removal",
+    "apply-timer-trigger-removal",
+    "restore-timer-trigger-removal",
+    "plan-bootstrap-sha-parameter",
+    "apply-bootstrap-sha-parameter",
+    "restore-bootstrap-sha-parameter",
+    "plan-parameter-default",
+    "apply-parameter-default",
+    "restore-parameter-default",
+    "plan-pipeline-scm-adoption",
+    "apply-pipeline-scm-adoption",
+    "restore-pipeline-scm-adoption"
+  ],
+  "defaults": {
+    "engine": "jkit",
+    "jenkinsCliFlags": "-http",
+    "jenkinsUrl": "https://jenkins.example.com"
+  },
+  "dispatchGuards": {
+    "exactShaAuthorizer": "job_control.py authorize-exact-build",
+    "mutationSequence": [
+      "plan",
+      "apply",
+      "readback",
+      "restore"
+    ],
+    "toolIdentityFlags": [
+      "--tool-root",
+      "--tool-sha"
+    ]
+  },
+  "probes": [
+    {
+      "backendArgv": [
+        "auth",
+        "status"
+      ],
+      "name": "default-jkit-auth"
+    },
+    {
+      "backendArgv": [
+        "run",
+        "ALPHA/ci-ops/lib_test",
+        "--wait",
+        "--log",
+        "--param",
+        "SOURCE_SHA=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ],
+      "name": "jkit-build-url"
+    },
+    {
+      "backendArgv": [
+        "abort",
+        "ALPHA/ci-ops/lib_test",
+        "42",
+        "--wait"
+      ],
+      "name": "jkit-abort-url"
+    },
+    {
+      "backendArgv": [
+        "-jar",
+        "CLI_JAR",
+        "-s",
+        "https://jenkins.example.com",
+        "-http",
+        "-auth",
+        "@AUTH_FILE",
+        "build",
+        "ALPHA/ci-ops/lib_test",
+        "-s",
+        "-v",
+        "-p",
+        "SOURCE_SHA=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ],
+      "name": "explicit-cli-build"
+    }
+  ],
+  "schemaVersion": 1,
+  "validation": [
+    {
+      "argv": [
+        "build"
+      ],
+      "exitCode": 1,
+      "stderrContains": "jx: build requires <job-or-url> [PARAM=VALUE...]"
+    },
+    {
+      "argv": [
+        "abort"
+      ],
+      "exitCode": 1,
+      "stderrContains": "jx: abort requires <job-or-url> [build] [--wait]"
+    },
+    {
+      "argv": [
+        "alpha-lib-test"
+      ],
+      "exitCode": 1,
+      "stderrContains": "jx: alpha-lib-test requires <branch>"
+    },
+    {
+      "argv": [
+        "beta-lib-test"
+      ],
+      "exitCode": 1,
+      "stderrContains": "jx: beta-lib-test requires <branch>"
+    },
+    {
+      "argv": [
+        "log"
+      ],
+      "exitCode": 1,
+      "stderrContains": "jx: log requires <job-or-url> [build]"
+    },
+    {
+      "argv": [
+        "diagnose"
+      ],
+      "exitCode": 1,
+      "stderrContains": "jx: diagnose requires <job-or-url> [build]"
+    },
+    {
+      "argv": [
+        "open"
+      ],
+      "exitCode": 1,
+      "stderrContains": "jx: open requires <job-or-url> [build]"
+    },
+    {
+      "argv": [
+        "get-job"
+      ],
+      "exitCode": 1,
+      "stderrContains": "jx: get-job requires <job>"
+    },
+    {
+      "argv": [
+        "plan-timer-trigger-removal"
+      ],
+      "exitCode": 1,
+      "stderrContains": "jx: plan-timer-trigger-removal requires JOB EXPECTED_SPEC SAVED_XML PLAN"
+    },
+    {
+      "argv": [
+        "apply-timer-trigger-removal"
+      ],
+      "exitCode": 1,
+      "stderrContains": "jx: apply-timer-trigger-removal requires JOB PLAN PLAN_SHA256"
+    },
+    {
+      "argv": [
+        "restore-timer-trigger-removal"
+      ],
+      "exitCode": 1,
+      "stderrContains": "jx: restore-timer-trigger-removal requires JOB PLAN PLAN_SHA256 SAVED_XML"
+    },
+    {
+      "argv": [
+        "plan-bootstrap-sha-parameter"
+      ],
+      "exitCode": 1,
+      "stderrContains": "jx: plan-bootstrap-sha-parameter requires JOB PARAMETER SOURCE_SHA PLAN"
+    },
+    {
+      "argv": [
+        "apply-bootstrap-sha-parameter"
+      ],
+      "exitCode": 1,
+      "stderrContains": "jx: apply-bootstrap-sha-parameter requires JOB PLAN PLAN_SHA256"
+    },
+    {
+      "argv": [
+        "restore-bootstrap-sha-parameter"
+      ],
+      "exitCode": 1,
+      "stderrContains": "jx: restore-bootstrap-sha-parameter requires JOB PLAN PLAN_SHA256 SAVED_XML"
+    },
+    {
+      "argv": [
+        "plan-parameter-default"
+      ],
+      "exitCode": 1,
+      "stderrContains": "jx: plan-parameter-default requires JOB PARAMETER SAVED_XML PLAN"
+    },
+    {
+      "argv": [
+        "apply-parameter-default"
+      ],
+      "exitCode": 1,
+      "stderrContains": "jx: apply-parameter-default requires JOB PLAN PLAN_SHA256"
+    },
+    {
+      "argv": [
+        "restore-parameter-default"
+      ],
+      "exitCode": 1,
+      "stderrContains": "jx: restore-parameter-default requires JOB PLAN PLAN_SHA256 SAVED_XML"
+    },
+    {
+      "argv": [
+        "plan-pipeline-scm-adoption"
+      ],
+      "exitCode": 1,
+      "stderrContains": "jx: plan-pipeline-scm-adoption requires JOB SAVED_XML PLAN"
+    },
+    {
+      "argv": [
+        "apply-pipeline-scm-adoption"
+      ],
+      "exitCode": 1,
+      "stderrContains": "jx: apply-pipeline-scm-adoption requires JOB PLAN PLAN_SHA256"
+    },
+    {
+      "argv": [
+        "restore-pipeline-scm-adoption"
+      ],
+      "exitCode": 1,
+      "stderrContains": "jx: restore-pipeline-scm-adoption requires JOB PLAN PLAN_SHA256 SAVED_XML"
+    }
+  ],
+  "wrapper": {
+    "byteSize": 28069,
+    "lineCount": 754,
+    "path": "ci/tools/jx",
+    "sha256": "dea6431f83fd29d041137ee51c846e634d5d73e9b166b9d462227cf5c378a32f"
+  }
+}

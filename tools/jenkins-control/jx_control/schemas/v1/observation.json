@@ -1,0 +1,442 @@
+{
+  "$id": "jx://schemas/v1/observation-result",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": ["backend", "kind", "items", "summary", "execution", "complete"],
+  "properties": {
+    "backend": {"enum": [{"name": "jkit", "version": "0.6.0-ext.2"}, {"name": "jkit", "version": "0.6.0-ext.3"}, {"name": "jkit", "version": "0.6.0-ext.4"}, {"name": "jkit", "version": "0.10.1-ext.1"}, {"name": "jkit", "version": "0.10.1-ext.2"}, {"name": "jkit", "version": "0.10.1-ext.3"}, {"name": "jkit", "version": "0.10.1-ext.4"}]},
+    "kind": {"enum": ["status", "stages", "tests", "diff", "log", "queue", "artifacts"]},
+    "items": {"type": "array", "maxItems": 1000},
+    "summary": {"type": "object", "additionalProperties": true},
+    "execution": {
+      "type": "object",
+      "required": ["requested", "actual"],
+      "properties": {"requested": {"enum": ["immediate", "async", "wait"]}, "actual": {"enum": ["immediate", "async"]}},
+      "additionalProperties": true
+    },
+    "complete": {"type": "boolean"}
+  },
+  "additionalProperties": true,
+  "allOf": [
+    {
+      "if": {"properties": {"kind": {"const": "status"}}, "required": ["kind"]},
+      "then": {
+        "properties": {
+          "items": {
+            "items": {
+              "type": "object",
+              "required": ["number", "result", "building", "duration", "timestamp", "url"],
+              "properties": {
+                "number": {"type": "integer", "minimum": 1},
+                "result": {"enum": ["", "SUCCESS", "FAILURE", "UNSTABLE", "ABORTED", "NOT_BUILT", "BUILDING", "UNKNOWN"]},
+                "building": {"type": "boolean"},
+                "duration": {"type": "integer", "minimum": 0},
+                "timestamp": {"type": "integer", "minimum": 0},
+                "url": {"type": "string", "maxLength": 4096}
+              },
+              "additionalProperties": true
+            }
+          },
+          "summary": {
+            "type": "object",
+            "required": ["buildCount"],
+            "properties": {"buildCount": {"type": "integer", "minimum": 0}},
+            "additionalProperties": true
+          }
+        }
+      }
+    },
+    {
+      "if": {"properties": {"kind": {"const": "stages"}}, "required": ["kind"]},
+      "then": {
+        "properties": {
+          "items": {
+            "items": {
+              "type": "object",
+              "required": ["id", "name", "path", "type", "status", "durationMillis"],
+              "properties": {
+                "id": {"type": "string", "maxLength": 4096},
+                "name": {"type": "string", "maxLength": 4096},
+                "path": {"type": "string", "maxLength": 4096},
+                "type": {"type": "string", "maxLength": 4096},
+                "status": {"type": "string", "maxLength": 4096},
+                "durationMillis": {"type": "integer", "minimum": 0},
+                "startTimeMillis": {"type": ["integer", "null"], "minimum": 1}
+              },
+              "additionalProperties": true
+            }
+          },
+          "summary": {
+            "type": "object",
+            "required": ["stageCount"],
+            "properties": {"stageCount": {"type": "integer", "minimum": 0}},
+            "additionalProperties": true
+          }
+        }
+      }
+    },
+    {
+      "if": {"properties": {"kind": {"const": "tests"}}, "required": ["kind"]},
+      "then": {
+        "properties": {
+          "items": {
+            "items": {
+              "type": "object",
+              "required": ["suite", "className", "name", "status", "duration", "errorDetails"],
+              "properties": {
+                "suite": {"type": "string", "maxLength": 4096},
+                "className": {"type": "string", "maxLength": 4096},
+                "name": {"type": "string", "maxLength": 4096},
+                "status": {"enum": ["FAILED", "REGRESSION", "PASSED", "FIXED", "SKIPPED"]},
+                "duration": {"type": "number", "minimum": 0},
+                "errorDetails": {"type": "string", "maxLength": 4096}
+              },
+              "additionalProperties": true
+            }
+          },
+          "summary": {
+            "type": "object",
+            "required": ["passCount", "failCount", "skipCount", "matchedCount", "failedOnly", "newFailures", "baselineBuild"],
+            "properties": {
+              "passCount": {"type": "integer", "minimum": 0},
+              "failCount": {"type": "integer", "minimum": 0},
+              "skipCount": {"type": "integer", "minimum": 0},
+              "matchedCount": {"type": "integer", "minimum": 0},
+              "failedOnly": {"type": "boolean"},
+              "newFailures": {"type": "boolean"},
+              "baselineBuild": {"anyOf": [{"type": "null"}, {"type": "integer", "minimum": 1}]}
+            },
+            "additionalProperties": true
+          }
+        }
+      }
+    },
+    {
+      "if": {"properties": {"kind": {"const": "diff"}}, "required": ["kind"]},
+      "then": {
+        "properties": {
+          "items": {
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "required": ["kind", "name", "old", "new"],
+                  "properties": {
+                    "kind": {"const": "parameter"},
+                    "name": {"type": "string", "maxLength": 4096},
+                    "old": {"type": "string", "maxLength": 4096},
+                    "new": {"type": "string", "maxLength": 4096}
+                  },
+                  "additionalProperties": true
+                },
+                {
+                  "type": "object",
+                  "required": ["kind", "name", "old", "new"],
+                  "properties": {
+                    "kind": {"const": "stage"},
+                    "path": {"type": "string", "maxLength": 4096},
+                    "name": {"type": "string", "maxLength": 4096},
+                    "old": {"type": "string", "maxLength": 4096},
+                    "new": {"type": "string", "maxLength": 4096}
+                  },
+                  "additionalProperties": true
+                },
+                {
+                  "type": "object",
+                  "required": ["kind", "suite", "test", "old", "new"],
+                  "properties": {
+                    "kind": {"const": "test"},
+                    "className": {"type": "string", "maxLength": 4096},
+                    "suite": {"type": "string", "maxLength": 4096},
+                    "test": {"type": "string", "maxLength": 4096},
+                    "old": {"type": "string", "maxLength": 4096},
+                    "new": {"type": "string", "maxLength": 4096}
+                  },
+                  "additionalProperties": true
+                },
+                {
+                  "type": "object",
+                  "required": ["kind", "hash", "author", "message"],
+                  "properties": {
+                    "kind": {"const": "commit"},
+                    "hash": {"type": "string", "maxLength": 4096},
+                    "author": {"type": "string", "maxLength": 4096},
+                    "message": {"type": "string", "maxLength": 4096}
+                  },
+                  "additionalProperties": true
+                }
+              ]
+            }
+          },
+          "summary": {
+            "type": "object",
+            "required": ["build1", "build2", "result1", "result2", "changeCount"],
+            "properties": {
+              "build1": {"type": "integer", "minimum": 1},
+              "build2": {"type": "integer", "minimum": 1},
+              "result1": {"enum": ["", "SUCCESS", "FAILURE", "UNSTABLE", "ABORTED", "NOT_BUILT", "BUILDING", "UNKNOWN"]},
+              "result2": {"enum": ["", "SUCCESS", "FAILURE", "UNSTABLE", "ABORTED", "NOT_BUILT", "BUILDING", "UNKNOWN"]},
+              "changeCount": {"type": "integer", "minimum": 0}
+            },
+            "additionalProperties": true
+          },
+          "complete": {"const": false}
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "log"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "complete": {
+            "const": false
+          },
+          "items": {
+            "items": {
+              "type": "object",
+              "required": [
+                "text",
+                "sampleLine",
+                "scope"
+              ],
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "maxLength": 4096
+                },
+                "sampleLine": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "scope": {
+                  "enum": [
+                    "tail_sample",
+                    "head_sample"
+                  ]
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "summary": {
+            "type": "object",
+            "required": [
+              "lineCount",
+              "matchedCount",
+              "stageSelected",
+              "filtered"
+            ],
+            "properties": {
+              "lineCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "matchedCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "tailLines": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000
+              },
+              "stageSelected": {
+                "type": "boolean"
+              },
+              "filtered": {
+                "type": "boolean"
+              },
+              "headLines": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000
+              }
+            },
+            "additionalProperties": true,
+            "oneOf": [
+              {
+                "required": [
+                  "tailLines"
+                ],
+                "not": {
+                  "required": [
+                    "headLines"
+                  ]
+                }
+              },
+              {
+                "required": [
+                  "headLines"
+                ],
+                "not": {
+                  "required": [
+                    "tailLines"
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "queue"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "items": {
+            "items": {
+              "type": "object",
+              "required": [
+                "queueId",
+                "reason",
+                "state",
+                "buildNumber",
+                "buildUrl",
+                "url"
+              ],
+              "properties": {
+                "queueId": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "reason": {
+                  "type": "string",
+                  "maxLength": 4096
+                },
+                "state": {
+                  "enum": [
+                    "waiting",
+                    "started",
+                    "cancelled"
+                  ]
+                },
+                "buildNumber": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  ]
+                },
+                "buildUrl": {
+                  "type": "string",
+                  "maxLength": 4096
+                },
+                "url": {
+                  "type": "string",
+                  "maxLength": 4096
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "summary": {
+            "type": "object",
+            "required": [
+              "queueCount",
+              "selectedQueueId"
+            ],
+            "properties": {
+              "queueCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "selectedQueueId": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                ]
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "artifacts"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "items": {
+            "items": {
+              "type": "object",
+              "required": [
+                "fileName",
+                "relativePath",
+                "url"
+              ],
+              "properties": {
+                "fileName": {
+                  "type": "string",
+                  "maxLength": 4096
+                },
+                "relativePath": {
+                  "type": "string",
+                  "maxLength": 4096
+                },
+                "url": {
+                  "type": "string",
+                  "maxLength": 4096
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "summary": {
+            "type": "object",
+            "required": [
+              "artifactCount"
+            ],
+            "properties": {
+              "artifactCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "downloadedBytes": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 536870912
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      }
+    }
+  ]
+}
