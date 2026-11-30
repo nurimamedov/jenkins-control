@@ -1,19 +1,19 @@
-# jx — a safe Jenkins control plane for agents and scripts
+# jx, a Jenkins CLI for agents and scripts
 
-`jx` gives AI coding agents and scripts one stable protocol for Jenkins: every command returns a versioned JSON envelope with explicit status, evidence limits and recovery steps, and every write is planned, approved and journaled. It wraps [jkit](https://github.com/nurimamedov/jkit) (a Go Jenkins CLI; this is the fork with the extensions jx needs).
+`jx` wraps a fork of the Go Jenkins CLI [jkit](https://github.com/nurimamedov/jkit). It returns versioned JSON with the result, what was checked and any recovery steps. It records write requests in a journal and requires approval before execution.
 
 It was built for a CI with 30+ pipelines where agents diagnosed failed builds and made controlled changes. Product, host and repository names are replaced with neutral ones (`ALPHA`, `BETA`, `example.com`); the code and its 612 tests are otherwise as they ran.
 
-## Why it exists
+## Reading builds and making changes
 
-Agents read Jenkins badly in predictable ways: they treat exit code 0 as a green build, read a still-running `SUCCESS`, dump whole consoles, retry an uncertain write and trigger a second build. jx closes each of those gaps:
+A successful CLI call can return a failed job. Jenkins can also report `SUCCESS` before a job stops running. `jx` reports command and build status separately, limits how much of the console it reads and checks Jenkins to reconcile an uncertain write.
 
 - **One envelope.** `status`, `error.code`, `warnings`, `limits.omittedItems`, `nextActions` and `operationId` on every response. Exit codes separate usage (2), auth (3), policy (4), drift or stale evidence (5), backend read failure (6) and an uncertain side effect (7).
 - **Bounded evidence.** Logs are head/tail samples with literal filters; pages are capped and continued by cursor over an immutable, redacted snapshot. An empty sample is reported as a gap, never as a clean log.
-- **Diagnosis, not guesses.** `diagnose` samples the console and up to four failed stages by node ID and emits findings with a tentative category (product, test, fixture, stand, infra, CI-config). `triage` compares stages, tests and parameters with the last green build; `history` builds a stage matrix across builds. A suspicious `SUCCESS` is flagged.
-- **Writes that cannot run twice.** `build`, `abort`, `copy-job`, `create-scm-job` and declared configuration go through a durable local journal with idempotency keys. `--plan` records a request; an exact request hash is approved before execution; a lost response is reconciled by reading the queue and recent builds, never by posting again.
-- **Exact-SHA gates.** A gate runs a pipeline for one branch at one commit and proves which revision the build actually used.
-- **Redaction everywhere.** Tokens, credential IDs and URL userinfo are removed before anything is printed or saved.
+- **Build diagnosis.** `diagnose` samples the console and up to four failed stages by node ID and emits findings with a tentative category (product, test, fixture, stand, infra, CI-config). `triage` compares stages, tests and parameters with the last green build; `history` builds a stage matrix across builds. A suspicious `SUCCESS` is flagged.
+- **Write tracking and recovery.** `build`, `abort`, `copy-job`, `create-scm-job` and declared configuration go through a durable local journal with idempotency keys. `--plan` records a request; an exact request hash is approved before execution; a lost response is reconciled by reading the queue and recent builds, never by posting again.
+- **Commit checks.** A gate runs a pipeline for a specified branch and commit, then checks which revision Jenkins used.
+- **Credential redaction.** Tokens, credential IDs and URL userinfo are removed before anything is printed or saved.
 
 ## Layout
 
