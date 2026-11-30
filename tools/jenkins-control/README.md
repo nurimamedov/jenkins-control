@@ -2,9 +2,9 @@
 
 ## Entrypoints
 
-Use the workspace `ci/tools/jx` wrapper. On the maintained machine PATH `jx`
-launches this same wrapper (the unrelated JayeX binary has been removed).
-`jkit 0.10.1-ext.4` is the measured Go backend, not an interchangeable entrypoint.
+Use the workspace `ci/tools/jx` wrapper. On the maintained machine, `jx` on
+`PATH` resolves to that wrapper. The JayeX binary was removed. The wrapper uses
+`jkit 0.10.1-ext.4` as its Go backend.
 
 **Codex and Claude Code:** start with [AGENT_GUIDE.md](AGENT_GUIDE.md) for the
 command map, JSON/exit semantics, pagination, detached recovery and write policy.
