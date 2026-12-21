@@ -13,9 +13,11 @@ jobs:
           go-version: "1.26.0"
       - name: Build the jkit backend
         run: |
-          git clone --depth 1 --branch extended https://github.com/nurimamedov/jkit.git "$RUNNER_TEMP/jkit"
+          git init "$RUNNER_TEMP/jkit"
           cd "$RUNNER_TEMP/jkit"
-          CGO_ENABLED=0 go build -trimpath -ldflags '-s -w -X github.com/ysmaoui/jkit/cmd.version=0.10.1-ext.4' -o "$RUNNER_TEMP/jkit-bin" .
+          git fetch --depth=1 https://github.com/nurimamedov/jkit.git d0cdc239fe696a2d1180bda522deaf31595520fe
+          git checkout --detach FETCH_HEAD
+          CGO_ENABLED=0 go build -buildvcs=false -trimpath -ldflags '-s -w -X github.com/ysmaoui/jkit/cmd.version=0.10.1-ext.5' -o "$RUNNER_TEMP/jkit-bin" .
       - name: Use the example profile's remote
         run: git remote set-url origin https://gitlab.example.com/products/alpha/alpha_ci.git
       - name: Tests
@@ -23,3 +25,8 @@ jobs:
         env:
           JX_TEST_JKIT_BIN: ${{ runner.temp }}/jkit-bin
         run: python3 -m unittest discover -p 'test_*.py'
+      - name: Test the read-only Jenkins MCP server
+        working-directory: tools/jenkins-ro
+        run: |
+          python3 -m pip install -r requirements.txt
+          python3 -m unittest discover -s tests

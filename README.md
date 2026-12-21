@@ -2,7 +2,7 @@
 
 `jx` wraps a fork of the Go Jenkins CLI [jkit](https://github.com/nurimamedov/jkit). It returns versioned JSON with the result, what was checked and any recovery steps. It records write requests in a journal and requires approval before execution.
 
-It was built for a CI with 30+ pipelines where agents diagnosed failed builds and made controlled changes. Product, host and repository names are replaced with neutral ones (`ALPHA`, `BETA`, `example.com`); the code and its 612 tests are otherwise as they ran.
+It was built for a CI with 30+ pipelines where agents diagnosed failed builds and made controlled changes. Product, host and repository names are replaced with neutral ones (`ALPHA`, `BETA`, `example.com`); the examples use the same profile as the tests.
 
 ## Reading builds and making changes
 
@@ -13,7 +13,17 @@ A successful CLI call can return a failed job. Jenkins can also report `SUCCESS`
 - **Build diagnosis.** `diagnose` samples the console and up to four failed stages by node ID and emits findings with a tentative category (product, test, fixture, stand, infra, CI-config). `triage` compares stages, tests and parameters with the last green build; `history` builds a stage matrix across builds. A suspicious `SUCCESS` is flagged.
 - **Write tracking and recovery.** `build`, `abort`, `copy-job`, `create-scm-job` and declared configuration go through a durable local journal with idempotency keys. `--plan` records a request; an exact request hash is approved before execution; a lost response is reconciled by reading the queue and recent builds, never by posting again.
 - **Commit checks.** A gate runs a pipeline for a specified branch and commit, then checks which revision Jenkins used.
-- **Credential redaction.** Tokens, credential IDs and URL userinfo are removed before anything is printed or saved.
+- **Credential redaction.** Credential operations project metadata including IDs. Supply secret values only through standard input.
+
+## Administration and read-only MCP
+
+Use `jx --json doctor --remote` for controller health. Run `jx admin --help`
+for guarded changes. A write requires a stable idempotency key and a separate
+approval of the plan hash. Read [the administration guide](tools/jenkins-control/ADMINISTRATION.md)
+for examples and recovery. `jx --jsonl console` streams one envelope per
+matching line and a final summary. Both routes require jkit 0.10.1-ext.5.
+The optional [Jenkins MCP server](tools/jenkins-ro/README.md) provides four
+read-only tools and can suggest configured paths for missing jobs.
 
 ## Layout
 
@@ -25,7 +35,7 @@ tools/jenkins-control/
   job_control.py         job catalog planning and verification
   prepare_jx_wrapper.py  builds a pinned wrapper that measures its own source before running
   AGENT_GUIDE.md         the guide agents read before using jx
-  test_*.py              612 tests
+  test_*.py              tests
 ```
 
 To use it with your own Jenkins, edit [`profiles/alpha_beta.py`](tools/jenkins-control/jx_control/profiles/alpha_beta.py): the Jenkins origin, repository remotes and job folder prefixes. jx refuses to run outside a checkout whose `origin` matches a profile remote. The backend needs `JKIT_SCM_ROOTS` for `create-scm-job` and optionally `JKIT_ARTIFACT_STATIC_HOST` for redirected artifact downloads (see the jkit fork). The wrapper pins the exact jkit build by SHA-256 (`APPROVED_JKIT_SHA256` in `prepare_jx_wrapper.py`); replace it with the hash of your own build.

@@ -50,7 +50,7 @@ class ConfigBackend(obs.Jkit):
         values.pop('GITLAB_TOKEN', None)
         super(ConfigBackend, self).__init__(values, max(0, deadline - time.monotonic()))
         self.deadline = deadline
-        if self.version not in ('0.6.0-ext.4', '0.10.1-ext.1', '0.10.1-ext.2', '0.10.1-ext.3', '0.10.1-ext.4'):
+        if self.version not in ('0.6.0-ext.4', '0.10.1-ext.1', '0.10.1-ext.2', '0.10.1-ext.3', '0.10.1-ext.4', '0.10.1-ext.5'):
             raise config_error('config_backend_required')
 
     def _capture(self, arguments, payload=None):

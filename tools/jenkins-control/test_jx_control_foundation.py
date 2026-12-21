@@ -15,6 +15,8 @@ FEATURES = {
     "commands": [
         {"name": "capabilities", "state": "supported"},
         {"name": "doctor", "state": "supported"},
+        {"name": "admin", "state": "supported"},
+        {"name": "console", "state": "supported"},
         {"name": "diagnose", "state": "supported"},
         {"name": "history", "state": "supported"},
         {"name": "status", "state": "supported"},
@@ -186,7 +188,7 @@ class FoundationBoundaryTest(unittest.TestCase):
             )
         self.assertEqual(value["data"]["stage"], 5)
         self.assertEqual(value["data"]["features"], FEATURES)
-        self.assertEqual(value["data"]["backends"], [{"name": "jkit", "supportedVersions": ["0.6.0-ext.2", "0.6.0-ext.3", "0.6.0-ext.4", "0.10.1-ext.1", "0.10.1-ext.2", "0.10.1-ext.3", "0.10.1-ext.4"]}])
+        self.assertEqual(value["data"]["backends"], [{"name": "jkit", "supportedVersions": ["0.6.0-ext.2", "0.6.0-ext.3", "0.6.0-ext.4", "0.10.1-ext.1", "0.10.1-ext.2", "0.10.1-ext.3", "0.10.1-ext.4", "0.10.1-ext.5"]}])
         self.assertEqual(value["data"]["disabled"], {
             "jenkinsReads": False,
             "jenkinsBuilds": False,

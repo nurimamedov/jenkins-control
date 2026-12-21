@@ -1,10 +1,12 @@
 # Jenkins control tooling
 
+See [administration](ADMINISTRATION.md) and [read-only MCP](../jenkins-ro/README.md).
+
 ## Entrypoints
 
 Use the workspace `ci/tools/jx` wrapper. On the maintained machine, `jx` on
 `PATH` resolves to that wrapper. The JayeX binary was removed. The wrapper uses
-`jkit 0.10.1-ext.4` as its Go backend.
+`jkit 0.10.1-ext.5` as its Go backend.
 
 **Codex and Claude Code:** start with [AGENT_GUIDE.md](AGENT_GUIDE.md) for the
 command map, JSON/exit semantics, pagination, detached recovery and write policy.
@@ -22,7 +24,7 @@ jx --text log --help
 
 Global options precede the command. Help uses no machine flags; `--text` selects
 the unified bounded log route. `jx help` retains legacy workspace help.
-Capabilities and doctor make no Jenkins calls; doctor may initialize private
+Capabilities and default doctor make no Jenkins calls. Doctor may initialize private
 local state. Compatible context is still required, including with `--profile`.
 A successful response identifies the selected profile. Source support in
 capabilities does not by itself prove installation or Jenkins connectivity.
@@ -95,15 +97,14 @@ events. Jenkins remains the live source of truth.
 
 Observation supports `status`, `stages`, `tests`, `diff`, `log`, `queue`, and `artifacts`.
 The diagnostic adapters add `diagnose` and the cross-build stage matrix `history`.
-It accepts jkit 0.6.0-ext.2, 0.6.0-ext.3, 0.6.0-ext.4, 0.10.1-ext.1, 0.10.1-ext.2, 0.10.1-ext.3 and 0.10.1-ext.4 before a
+It accepts jkit 0.6.0-ext.2, 0.6.0-ext.3, 0.6.0-ext.4, 0.10.1-ext.1, 0.10.1-ext.2, 0.10.1-ext.3, 0.10.1-ext.4 and 0.10.1-ext.5 before a
 remote read and uses their configured authentication. Earlier 0.6.0 and 0.6.0-ext.1 binaries are rejected because of
 known security issues, including credential forwarding across redirect origins.
 The backend is selected through PATH unless `JX_JKIT_BIN` names an explicit
 absolute executable regular file. Invalid explicit values fail without fallback.
 Use a trusted executable and environment.
 The version check is a compatibility guard, not binary attestation.
-`capabilities` and `doctor` remain entirely local; the latter
-does not test Jenkins connectivity. The wrapper pins the backend; direct-module
+`capabilities` and default `doctor` remain local. Use `doctor --remote` to read Jenkins health. The wrapper pins the backend; direct-module
 execution selects it as described above.
 
 From `tools/jenkins-control`, the Python interface accepts these invocations:
@@ -188,7 +189,7 @@ two exact-SHA build jobs. Generic job controls and detached workers are describe
 `queue JOB` reads the Jenkins queue and filters by the exact task URL locally.
 Backend substring filters are not used; unrelated jobs are excluded. `--id ID`
 reads one receipt, verifies its ID and task identity, and binds an executable
-build URL/number when present. Receipt reads require ext.3 or ext.4; a ext.2
+build URL/number when present. Receipt reads require ext.3, ext.4 or ext.5; a ext.2
 request fails before contacting Jenkins. States are `waiting`, `started`, or
 `cancelled`; `reason` reports the redacted backend explanation. A missing receipt
 fails explicitly. Neither this command nor an empty snapshot establishes that a
@@ -291,7 +292,7 @@ masked. Arbitrary unnamed secrets in free text remain outside that guarantee.
 
 ## Resumable exact-SHA gates
 
-The gate interface accepts jkit **0.6.0-ext.3**, **0.6.0-ext.4**, and **0.10.1-ext.1** and **0.10.1-ext.2/ext.3/ext.4**. It submits only
+The gate interface accepts jkit **0.6.0-ext.3**, **0.6.0-ext.4**, and **0.10.1-ext.1** and **0.10.1-ext.2/ext.3/ext.4/ext.5**. It submits only
 `ALPHA/ci-ops/lib_test` or `BETA/staging/ci-ops/lib_test`, with their branch and
 commit parameters. `gate alpha` or `gate beta` creates a local plan, with no network
 call. Supply a remote branch name, its exact 40-character lowercase SHA, and
@@ -367,7 +368,7 @@ These are implementation bounds, not server capacity limits.
 
 ## Declared configuration lifecycle
 
-Configuration operations require jkit **0.6.0-ext.4** or **0.10.1-ext.1** and **0.10.1-ext.2/ext.3/ext.4** and use the
+Configuration operations require jkit **0.6.0-ext.4** or **0.10.1-ext.1** and **0.10.1-ext.2/ext.3/ext.4/ext.5** and use the
 `alpha-beta-declared-config-v1` R2 policy. The four supported intents retain the
 existing job and field restrictions:
 

@@ -89,7 +89,7 @@ class ControlArgumentParser(argparse.ArgumentParser):
 
 COMMAND_HELP = {
     'capabilities': 'Discover local commands, protocol and policy support',
-    'doctor': 'Check local runtime, profile, schemas and journal; no Jenkins probe',
+    'doctor': 'Check local runtime or query Jenkins health with --remote',
     'history': 'Compare a bounded recent-build window and differing stage graphs',
     'diagnose': 'Find bounded, redacted diagnostic leads, including suspicious SUCCESS builds',
     'status': 'Read one build or a bounded recent-build window',
@@ -180,7 +180,10 @@ Legacy workspace commands: jx help.''')
     parser.add_argument("--profile", help="select compatible profile (alpha-beta); target/context validation still applies")
     commands = parser.add_subparsers(dest="command")
     commands.add_parser("capabilities", help=COMMAND_HELP["capabilities"], description=COMMAND_HELP["capabilities"], epilog="Example: " + COMMAND_EXAMPLES["capabilities"])
-    commands.add_parser("doctor", help=COMMAND_HELP["doctor"], description=COMMAND_HELP["doctor"], epilog="Example: " + COMMAND_EXAMPLES["doctor"])
+    from .admin import add_parsers
+    add_parsers(commands)
+    doctor = commands.add_parser("doctor", help=COMMAND_HELP["doctor"], description=COMMAND_HELP["doctor"], epilog="Example: " + COMMAND_EXAMPLES["doctor"])
+    doctor.add_argument("--remote", action="store_true", help="read Jenkins controller health instead of local checks")
     operation_history = commands.add_parser('operations', help=COMMAND_HELP['operations'], description=COMMAND_HELP['operations'], epilog='Example: jx --json operations --kind control --state needs_reconciliation')
     operation_history.add_argument('--kind', choices=('gate', 'config', 'control'), help='filter saved operation kind')
     operation_history.add_argument('--state', choices=operations.STATES, help='filter saved durable state')
@@ -540,7 +543,7 @@ def main(argv=None, environ=None, cwd=None, stdout=None, stderr=None,
         item in arguments for item in ("--json", "--jsonl", "-y", "--yes")
     )
     command = next(
-        (item for item in arguments if item in (("capabilities", "doctor", 'operations') + observation.COMMANDS + workflow.COMMANDS + extended.COMMANDS + diagnosis.COMMANDS + history.COMMANDS + controls.COMMANDS + gate.COMMANDS + config.COMMANDS)),
+        (item for item in arguments if item in (("admin", "console", "capabilities", "doctor", 'operations') + observation.COMMANDS + workflow.COMMANDS + extended.COMMANDS + diagnosis.COMMANDS + history.COMMANDS + controls.COMMANDS + gate.COMMANDS + config.COMMANDS)),
         "unknown",
     )
     profile = None
@@ -622,7 +625,11 @@ def main(argv=None, environ=None, cwd=None, stdout=None, stderr=None,
             profile = resolve_profile(selected_context, namespace.profile, deadline=started + namespace.timeout)
         else:
             profile = resolve_profile(selected_context, namespace.profile)
-        if namespace.command == "capabilities":
+        if namespace.command in ("admin", "console") or getattr(namespace, "remote", False):
+            from .admin import execute
+            value = execute(namespace, profile, values, started, out)
+            exit_code = 0
+        elif namespace.command == "capabilities":
             value = make_result(
                 "capabilities", "jx://schemas/v1/capabilities-result",
                 profile, capability_data(profile, options),

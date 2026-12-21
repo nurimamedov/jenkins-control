@@ -350,7 +350,7 @@ class WrapperTest(unittest.TestCase):
                                 ('tests', ['42', '--failed']), ('diff', ['41', '42']),
                                 ('log', ['42', '--tail', '5'])):
             value = self.assert_envelope(self.invoke(['--json', command, JOB] + builds))
-            self.assertEqual(value['data']['backend']['version'], '0.10.1-ext.4')
+            self.assertEqual(value['data']['backend']['version'], '0.10.1-ext.5')
         fixture.mode = 'context'
         for command in ('context', 'triage'):
             self.assert_envelope(self.invoke(['--json', command, JOB]))

@@ -8,7 +8,7 @@ from .errors import ControlError, read_error
 
 
 COMMANDS = ('running', 'inspect', 'sources', 'wait')
-BACKEND_VERSIONS = ('0.10.1-ext.1', '0.10.1-ext.2', '0.10.1-ext.3', '0.10.1-ext.4')
+BACKEND_VERSIONS = ('0.10.1-ext.1', '0.10.1-ext.2', '0.10.1-ext.3', '0.10.1-ext.4', '0.10.1-ext.5')
 SCHEMA = 'jx://schemas/v1/extended-result'
 POLL_INTERVAL = 1
 TERMINAL = ('SUCCESS', 'FAILURE', 'UNSTABLE', 'ABORTED', 'NOT_BUILT')

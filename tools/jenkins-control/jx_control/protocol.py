@@ -32,7 +32,7 @@ DOCTOR_CHECKS = {
 FEATURES = {
     "commands": (
         ("capabilities", "supported"),
-        ("doctor", "supported"),
+        ("doctor", "supported"), ("admin", "supported"), ("console", "supported"),
         ("diagnose", "supported"), ("history", "supported"),
         ("status", "supported"), ("stages", "supported"),
         ("tests", "supported"), ("diff", "supported"),
@@ -240,7 +240,7 @@ def _validate_capabilities(data):
     if (not yes["nonInteractive"] or not yes["impliesJson"] or
             not yes["asyncUnlessWait"] or yes["bypassesPolicy"]):
         _fail("data.flags.yes")
-    if data["backends"] != [{"name": "jkit", "supportedVersions": ["0.6.0-ext.2", "0.6.0-ext.3", "0.6.0-ext.4", "0.10.1-ext.1", "0.10.1-ext.2", "0.10.1-ext.3", "0.10.1-ext.4"]}]:
+    if data["backends"] != [{"name": "jkit", "supportedVersions": ["0.6.0-ext.2", "0.6.0-ext.3", "0.6.0-ext.4", "0.10.1-ext.1", "0.10.1-ext.2", "0.10.1-ext.3", "0.10.1-ext.4", "0.10.1-ext.5"]}]:
         _fail("data.backends")
     _integer(data["stage"], "data.stage")
     if data["stage"] != 5:
