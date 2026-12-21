@@ -17,7 +17,7 @@ APPROVED_LEGACY_IDENTITIES = (
     (28069, LEGACY_SHA256),
     (31039, 'ce1eeb775d179d6497b98162b79560b8c3021ac6e16d4013254bda0e93089713'),
 )
-APPROVED_JKIT_SHA256 = '50c91ba2cba0c2d1471f06d2f4b7b9b364cf5a1c6e2b58dd6cc7db58c3ee8cc2'
+APPROVED_JKIT_SHA256 = '071ae19d4f42c9ec774c291b52ee79a6b58d9232992e6736906df21f75526f6b'
 FAILURE = json.dumps({
     'protocolVersion': '1.0', 'schema': 'jx://schemas/v1/envelope',
     'requestId': 'req_wrapper_startup', 'operationId': None, 'command': 'unknown',
@@ -101,7 +101,7 @@ sys.exit(result)
     routing = '''#!/usr/bin/env bash
 # Generated from pinned source; see tools/jenkins-control/WRAPPER.md.
 case "${1:-}" in
-  --help|-h|capabilities|doctor|build|abort|copy-job|create-scm-job|running|inspect|sources|wait|status|stages|tests|diff|context|triage|history|diagnose|gate|op|config|operations|queue|artifacts|--text|--protocol|--protocol=*|--profile|--profile=*|--json|--jsonl|-y|--yes|--async|--wait)
+  --help|-h|capabilities|doctor|admin|console|build|abort|copy-job|create-scm-job|running|inspect|sources|wait|status|stages|tests|diff|context|triage|history|diagnose|gate|op|config|operations|queue|artifacts|--text|--protocol|--protocol=*|--profile|--profile=*|--json|--jsonl|-y|--yes|--async|--wait)
     if %s -I -S -B -c %s "$@" 3>&2 2>/dev/null; then
       exit 0
     else

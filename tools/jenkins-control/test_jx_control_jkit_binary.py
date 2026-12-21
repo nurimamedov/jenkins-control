@@ -140,7 +140,7 @@ class RealJkitTest(unittest.TestCase):
             code, value = self.invoke(command, *builds)
             self.assertEqual(code, 0, value)
             self.assertIn(value["data"]["backend"]["version"], observation.BACKEND_VERSIONS)
-            if command == "stages" and value["data"]["backend"]["version"] in ("0.10.1-ext.3", "0.10.1-ext.4"):
+            if command == "stages" and value["data"]["backend"]["version"] in ("0.10.1-ext.3", "0.10.1-ext.4", "0.10.1-ext.5"):
                 self.assertEqual(value["data"]["items"][0]["startTimeMillis"], 1750000000123)
             if command == "tests":
                 self.assertEqual([row["name"] for row in value["data"]["items"]], ["old", "new"])

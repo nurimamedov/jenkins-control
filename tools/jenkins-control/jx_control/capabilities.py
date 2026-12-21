@@ -60,7 +60,7 @@ def capability_data(profile, options):
                 "bypassesPolicy": False,
             },
         },
-        "backends": [{"name": "jkit", "supportedVersions": ["0.6.0-ext.2", "0.6.0-ext.3", "0.6.0-ext.4", "0.10.1-ext.1", "0.10.1-ext.2", "0.10.1-ext.3", "0.10.1-ext.4"]}],
+        "backends": [{"name": "jkit", "supportedVersions": ["0.6.0-ext.2", "0.6.0-ext.3", "0.6.0-ext.4", "0.10.1-ext.1", "0.10.1-ext.2", "0.10.1-ext.3", "0.10.1-ext.4", "0.10.1-ext.5"]}],
         "stage": 5,
         "machineDefaults": dict(options),
         "execution": execution_data(options),

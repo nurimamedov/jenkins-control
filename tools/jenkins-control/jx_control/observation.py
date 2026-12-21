@@ -15,7 +15,7 @@ from .redaction import REDACTED, sanitize
 
 
 COMMANDS = ("status", "stages", "tests", "diff", "log", 'queue', 'artifacts')
-BACKEND_VERSIONS = ("0.6.0-ext.2", "0.6.0-ext.3", "0.6.0-ext.4", "0.10.1-ext.1", "0.10.1-ext.2", "0.10.1-ext.3", "0.10.1-ext.4")
+BACKEND_VERSIONS = ("0.6.0-ext.2", "0.6.0-ext.3", "0.6.0-ext.4", "0.10.1-ext.1", "0.10.1-ext.2", "0.10.1-ext.3", "0.10.1-ext.4", "0.10.1-ext.5")
 MAX_BACKEND_BYTES = 8 * 1024 * 1024
 MAX_ENVELOPE_BYTES = 64 * 1024
 MAX_TEXT_CHARS = 4096
@@ -360,7 +360,7 @@ class Jkit(object):
         return payload, warned
 
     def download_artifact(self, target, path, out):
-        if self.version not in ('0.10.1-ext.3', '0.10.1-ext.4'):
+        if self.version not in ('0.10.1-ext.3', '0.10.1-ext.4', '0.10.1-ext.5'):
             raise read_error('artifact_backend_required')
         arguments = ['artifacts', target['job'], str(target['builds'][0]),
                      '--host', target['jenkinsOrigin'], '--no-color', '--download', path,

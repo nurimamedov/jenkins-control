@@ -2,7 +2,7 @@
   "type": "object",
   "required": ["backend", "kind", "items", "sections", "summary", "execution", "complete"],
   "properties": {
-    "backend": {"enum": [{"name": "jkit", "version": "0.6.0-ext.2"}, {"name": "jkit", "version": "0.6.0-ext.3"}, {"name": "jkit", "version": "0.6.0-ext.4"}, {"name": "jkit", "version": "0.10.1-ext.1"}, {"name": "jkit", "version": "0.10.1-ext.2"}, {"name": "jkit", "version": "0.10.1-ext.3"}, {"name": "jkit", "version": "0.10.1-ext.4"}]},
+    "backend": {"enum": [{"name": "jkit", "version": "0.6.0-ext.2"}, {"name": "jkit", "version": "0.6.0-ext.3"}, {"name": "jkit", "version": "0.6.0-ext.4"}, {"name": "jkit", "version": "0.10.1-ext.1"}, {"name": "jkit", "version": "0.10.1-ext.2"}, {"name": "jkit", "version": "0.10.1-ext.3"}, {"name": "jkit", "version": "0.10.1-ext.4"}, {"name": "jkit", "version": "0.10.1-ext.5"}]},
     "kind": {"enum": ["context", "triage"]},
     "items": {
       "type": "array",

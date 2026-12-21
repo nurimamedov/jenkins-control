@@ -87,7 +87,7 @@ def operation_id(key):
 class Backend(ConfigBackend):
     def __init__(self,environ,deadline):
         super(Backend,self).__init__(environ,deadline)
-        if self.version not in ('0.10.1-ext.2', '0.10.1-ext.3', '0.10.1-ext.4'):raise read_error('control_backend_required')
+        if self.version not in ('0.10.1-ext.2', '0.10.1-ext.3', '0.10.1-ext.4', '0.10.1-ext.5'):raise read_error('control_backend_required')
     call = GateBackend.call
     def submit(self, request):
         args = ['run', request['job'], '--submission-report']
@@ -140,7 +140,7 @@ class Backend(ConfigBackend):
     queue = GateBackend.queue
     build = GateBackend.build
     def inspect(self, request):
-        if self.version not in ('0.10.1-ext.3', '0.10.1-ext.4'):
+        if self.version not in ('0.10.1-ext.3', '0.10.1-ext.4', '0.10.1-ext.5'):
             raise read_error('control_backend_required')
         path = urlsplit(obs.build_url(request, 1)).path.rsplit('/', 2)[0] + '/'
         live = self.call(['api', path + 'api/json?tree=fullName,_class,buildable,disabled'], request)
@@ -227,7 +227,7 @@ def _preflight(backend, request):
         if job.get('buildable') is not True and job.get('disabled') is not False:
             raise read_error('backend_invalid_response')
     elif request['action'] == 'create-scm-job':
-        if backend.version != '0.10.1-ext.4':
+        if backend.version not in ('0.10.1-ext.4', '0.10.1-ext.5'):
             raise read_error('control_backend_required')
     elif request['action'] in ('abort', 'wait'):
         _detail(backend, request, request['builds'][0])

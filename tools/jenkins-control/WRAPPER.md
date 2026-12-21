@@ -6,6 +6,11 @@ The active workspace entrypoint changes only when that candidate is installed
 separately. Capability stage 5 and routing support describe this source release;
 they do not establish that any workspace has activated it.
 
+The measured routes include `admin`, `console` and remote doctor.
+[Administration](ADMINISTRATION.md) uses the same profile resolution and
+backend pin. Keep both the previous runtime and the private receipt directory
+when rolling back the launcher.
+
 ## Inputs and preparation
 
 Run the preparer from a reviewed, committed checkout with CPython 3.6 or newer.
@@ -24,9 +29,11 @@ Preparation accepts two measured legacy inputs:
 
 The selected legacy body is appended unchanged. Unknown inputs remain refused.
 Original v1 characterization remains separate from v2 copy-job guard checks.
-The currently approved backend is the macOS arm64 `0.10.1-ext.4` artifact from
-jkit commit `27cca0ab30c05d34d39a3e71e70787cc4080d682`, SHA-256
-`50c91ba2cba0c2d1471f06d2f4b7b9b364cf5a1c6e2b58dd6cc7db58c3ee8cc2`.
+The sample digest pins the macOS arm64 build of `0.10.1-ext.5` from the
+[public jkit fork](https://github.com/nurimamedov/jkit/tree/d0cdc239fe696a2d1180bda522deaf31595520fe). Build with Go 1.26.0,
+`CGO_ENABLED=0`, `-buildvcs=false -trimpath` and the release version in
+`-ldflags` as described by the backend build guide. SHA-256 of that build is
+`071ae19d4f42c9ec774c291b52ee79a6b58d9232992e6736906df21f75526f6b`.
 Another platform requires a separately verified release digest in source.
 
 After setting `TOOL_ROOT`, `LEGACY_WRAPPER`, `JKIT_BINARY`, and `CANDIDATE` to
@@ -56,7 +63,7 @@ prove that those legacy integrations work after installation.
 
 Only the first argument selects the new interface:
 
-- Commands: `capabilities`, `doctor`, `status`, `stages`, `tests`, `diff`,
+- Commands: `capabilities`, `doctor`, `admin`, `console`, `status`, `stages`, `tests`, `diff`,
   `context`, `triage`, `diagnose`, `history`, `gate`, `op`, `config`, `operations`, `queue`, `artifacts`,
   `build`, `abort`, `copy-job`, `create-scm-job`, `running`, `inspect`, `sources`, `wait`.
   Root `--help`/`-h` describes this interface; `help` retains the legacy help route.
@@ -84,7 +91,7 @@ retain their legacy meanings; new routes use the pinned jkit backend.
 The direct Python interface also accepts `JX_JKIT_BIN`, an absolute executable
 regular file. Invalid explicit values never fall back to PATH. Direct-module
 reads retain ext.2/3/4 compatibility and gates ext.3/4 compatibility. The
-generated wrapper overrides ambient `JX_JKIT_BIN` with its pinned `0.10.1-ext.4` path.
+generated wrapper overrides ambient `JX_JKIT_BIN` with its pinned `0.10.1-ext.5` path.
 
 ## Runtime checks and limits
 

@@ -34,6 +34,8 @@ def capabilities_data():
             "commands": [
                 {"name": "capabilities", "state": "supported"},
                 {"name": "doctor", "state": "supported"},
+                {"name": "admin", "state": "supported"},
+                {"name": "console", "state": "supported"},
         {"name": "diagnose", "state": "supported"},
         {"name": "history", "state": "supported"},
         {"name": "status", "state": "supported"},
@@ -94,7 +96,7 @@ def capabilities_data():
                 "bypassesPolicy": False,
             },
         },
-        "backends": [{"name": "jkit", "supportedVersions": ["0.6.0-ext.2", "0.6.0-ext.3", "0.6.0-ext.4", "0.10.1-ext.1", "0.10.1-ext.2", "0.10.1-ext.3", "0.10.1-ext.4"]}],
+        "backends": [{"name": "jkit", "supportedVersions": ["0.6.0-ext.2", "0.6.0-ext.3", "0.6.0-ext.4", "0.10.1-ext.1", "0.10.1-ext.2", "0.10.1-ext.3", "0.10.1-ext.4", "0.10.1-ext.5"]}],
         "stage": 5,
         "machineDefaults": {
             "nonInteractive": True,

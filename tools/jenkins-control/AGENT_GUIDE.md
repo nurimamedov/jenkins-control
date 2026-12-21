@@ -18,7 +18,7 @@ jx --json doctor
 
 Use `ci/tools/jx` from the workspace root if PATH is unavailable. On the
 maintained machine PATH `jx` launches that exact wrapper. Its pinned `jkit` is
-`0.10.1-ext.4`. Check current capabilities rather than assuming this document
+`0.10.1-ext.5`. Check current capabilities rather than assuming this document
 proves an installation. `doctor` checks local state, not Jenkins connectivity.
 The wrapper pins its own backend; changing PATH `jkit` does not upgrade it.
 
@@ -36,6 +36,18 @@ help intentionally returns a usage error. `log` has a legacy route, so its
 bounded help is `jx --text log --help`. `jx help` lists legacy workspace commands
 such as `verify-ci-change`; legacy commands do not share the JSON protocol.
 Plain `diagnose` now uses the unified interface; `log` retains its legacy route.
+
+## Administration and streaming
+
+See [administration](ADMINISTRATION.md) for input fields, recovery and examples.
+Use `jx --json doctor --remote` for controller health and `jx --jsonl console JOB BUILD --follow`
+for a bounded stream. Use `jx --json admin DOMAIN ACTION` with one JSON object of
+strings on stdin. Job paths must be canonical. The archives domain also accepts
+explicit numbered GAMMA builds for reads. Controller-wide changes can affect all projects.
+Plan with `--idempotency-key KEY`, review the target and get explicit approval
+before repeating the same input and key with `--approve HASH`. Never put a secret
+in argv, evidence or chat. Inspect `jx --json admin local receipt --idempotency-key KEY`
+after interruption. Do not resubmit an uncertain operation.
 
 ## Choose the smallest useful read
 
@@ -160,7 +172,12 @@ Recognized backend diagnostics become `backend_not_found`, `backend_auth`,
 `backend_permission` or `backend_unreachable`; unknown failures stay
 `backend_failed`. Raw backend stderr is withheld. Not-found can mean removal or
 invisibility; absence from a recent-build list alone does not prove retention deletion.
-`--jsonl` emits a single envelope per invocation; it is not a streaming feed.
+
+For `backend_not_found`, the optional [read-only MCP server](../jenkins-ro/README.md)
+can suggest configured jobs by name. Check the folder, permissions and build
+number before a new read. Never retry a write based on a hint.
+
+Only `jx --jsonl console` streams multiple envelopes. Other commands return one.
 `--text` is for humans. `--yes` implies JSON and requests async unless `--wait`;
 it grants no approval. Prefer explicit execution flags in agent recipes.
 
